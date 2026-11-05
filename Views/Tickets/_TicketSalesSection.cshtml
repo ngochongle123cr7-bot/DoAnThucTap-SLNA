@@ -1,0 +1,26 @@
+@model DoAnSLNA.ViewModels.StadiumSectionViewModel
+@if (Model.TicketZone is not null && Model.TicketZone.AvailableSeats > 0)
+{
+    <button type="button"
+            class="ticket-sales-section ticket-sales-on-sale @Model.CssClass"
+            style="--sales-hue: @(145 - Math.Clamp(Model.TicketZone.OccupancyPercent, 0, 100) * 145 / 100)"
+            data-zone="@Model.TicketZone.Name"
+            aria-pressed="false"
+            aria-label="@Model.Label, @Model.TicketZone.AvailableSeats chỗ còn">
+        <span>@Model.Label</span>
+    </button>
+}
+else if (Model.TicketZone is not null)
+{
+    <div class="ticket-sales-section ticket-sales-sold-out @Model.CssClass"
+         aria-label="@Model.Label, đã hết chỗ">
+        <span>@Model.Label</span>
+    </div>
+}
+else
+{
+    <div class="ticket-sales-section ticket-sales-no-data @Model.CssClass"
+         aria-label="@Model.Label, chưa có hạng vé riêng">
+        <span>@Model.Label</span>
+    </div>
+}

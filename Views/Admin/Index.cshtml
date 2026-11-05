@@ -1,0 +1,254 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Quản trị viên";
+}
+
+<section class="admin-dashboard py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+            <div>
+                <p class="admin-eyebrow mb-1">SLNA FC · ADMIN</p>
+                <h1 class="mb-1">Tổng quan quản trị</h1>
+                <p class="text-white-50 mb-0">Xin chào, @User.Identity?.Name. Đây là tình hình hệ thống hiện tại.</p>
+            </div>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-light mt-3 mt-md-0">
+                <i class="icon-home mr-1"></i> Xem trang chủ
+            </a>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-6 col-xl-3 mb-3">
+                <div class="admin-stat-card">
+                    <span class="admin-stat-label">Tài khoản đang hoạt động</span>
+                    <strong>@Model.ActiveUserCount</strong>
+                    <span class="admin-stat-icon icon-users"></span>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3 mb-3">
+                <div class="admin-stat-card">
+                    <span class="admin-stat-label">Trận đấu sắp tới</span>
+                    <strong>@Model.UpcomingMatchCount</strong>
+                    <span class="admin-stat-icon icon-calendar"></span>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3 mb-3">
+                <div class="admin-stat-card">
+                    <span class="admin-stat-label">Cầu thủ</span>
+                    <strong>@Model.PlayerCount</strong>
+                    <span class="admin-stat-icon icon-user"></span>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3 mb-3">
+                <div class="admin-stat-card">
+                    <span class="admin-stat-label">Vé còn khả dụng</span>
+                    <strong>@Model.AvailableTicketCount</strong>
+                    <span class="admin-stat-icon icon-ticket"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-lg-8 mb-4">
+                <div class="admin-panel h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h2 class="h4 mb-1">Đặt vé gần đây</h2>
+                            <p class="text-white-50 mb-0">@Model.BookingCount lượt đặt vé trong hệ thống</p>
+                        </div>
+                        <a asp-controller="Admin" asp-action="Tickets" class="admin-text-link">Quản lý đặt vé</a>
+                    </div>
+
+                    @if (Model.RecentBookings.Count == 0)
+                    {
+                        <p class="admin-empty mb-0">Chưa có lượt đặt vé nào.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table admin-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Khách hàng</th>
+                                        <th>Thời gian</th>
+                                        <th>Tổng tiền</th>
+                                        <th>Thanh toán</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var booking in Model.RecentBookings)
+                                    {
+                                        <tr>
+                                            <td>@booking.CustomerName</td>
+                                            <td>@(booking.BookingDate?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                                            <td>@booking.TotalAmount.ToString("N0") đ</td>
+                                            <td><span class="admin-status">@booking.PaymentStatus</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-4 mb-4">
+                <div class="admin-panel h-100">
+                    <h2 class="h4 mb-3">Truy cập nhanh</h2>
+                    <a asp-controller="Admin" asp-action="Matches" class="admin-shortcut">
+                        <span class="icon-calendar"></span>
+                        <span><strong>Quản lý trận đấu</strong><small>Thêm, sửa và xóa lịch thi đấu</small></span>
+                        <span class="icon-angle-right"></span>
+                    </a>
+                    <a asp-controller="Admin" asp-action="Players" class="admin-shortcut">
+                        <span class="icon-users"></span>
+                        <span><strong>Quản lý cầu thủ</strong><small>Cập nhật đội hình</small></span>
+                        <span class="icon-angle-right"></span>
+                    </a>
+                    <a asp-controller="Admin" asp-action="Tickets" class="admin-shortcut">
+                        <span class="icon-ticket"></span>
+                        <span><strong>Vé &amp; đặt vé</strong><small>Quản lý vé và thanh toán</small></span>
+                        <span class="icon-angle-right"></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .admin-dashboard {
+        min-height: 65vh;
+        color: #1c2c42;
+        background: transparent;
+    }
+
+    .admin-dashboard h1,
+    .admin-dashboard h2 {
+        color: #12233a;
+    }
+
+    .admin-eyebrow {
+        color: #fdb813;
+        font-size: .78rem;
+        font-weight: 800;
+        letter-spacing: .12em;
+    }
+
+    .admin-stat-card,
+    .admin-panel {
+        height: 100%;
+        padding: 22px;
+        border: 1px solid #e3e9f1;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 5px 20px rgba(15,35,60,.04);
+    }
+
+    .admin-stat-card {
+        position: relative;
+        min-height: 142px;
+    }
+
+    .admin-stat-label {
+        display: block;
+        max-width: 80%;
+        color: #708096;
+        font-size: .86rem;
+    }
+
+    .admin-stat-card strong {
+        display: block;
+        margin-top: 12px;
+        color: #fdb813;
+        font-size: 2rem;
+    }
+
+    .admin-stat-icon {
+        position: absolute;
+        right: 20px;
+        bottom: 20px;
+        color: rgba(253,184,19,.45);
+        font-size: 1.65rem;
+    }
+
+    .admin-panel {
+        padding: 24px;
+    }
+
+    .admin-table {
+        color: #1c2c42;
+    }
+
+    .admin-table thead th {
+        border-top: 0;
+        border-bottom: 1px solid #e3e9f1;
+        color: #98700b;
+        font-size: .78rem;
+        text-transform: uppercase;
+    }
+
+    .admin-table td {
+        border-color: #e8edf3;
+        vertical-align: middle;
+    }
+
+    .admin-status {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 20px;
+        background: rgba(253,184,19,.14);
+        color: #98700b;
+        font-size: .8rem;
+    }
+
+    .admin-text-link {
+        color: #fdb813;
+        font-weight: 700;
+    }
+
+    .admin-text-link:hover {
+        color: #12233a;
+    }
+
+    .admin-shortcut {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 15px 0;
+        border-bottom: 1px solid #e8edf3;
+        color: #12233a;
+    }
+
+    .admin-shortcut:hover {
+        color: #98700b;
+        text-decoration: none;
+    }
+
+    .admin-shortcut > span:first-child {
+        width: 22px;
+        color: #fdb813;
+        text-align: center;
+    }
+
+    .admin-shortcut > span:nth-child(2) {
+        flex: 1;
+    }
+
+    .admin-shortcut strong,
+    .admin-shortcut small {
+        display: block;
+    }
+
+    .admin-shortcut small,
+    .admin-note,
+    .admin-empty {
+        color: #708096;
+    }
+
+    .admin-note {
+        padding: 12px;
+        border-left: 3px solid #fdb813;
+        background: #f8fafc;
+        font-size: .82rem;
+    }
+</style>

@@ -1,0 +1,68 @@
+@model AdminPlayersViewModel
+@{
+    ViewData["Title"] = "Quản lý cầu thủ";
+}
+
+<h1 class="admin-page-title">Quản lý cầu thủ</h1>
+<p class="admin-page-subtitle">Cập nhật đội hình SLNA FC và thông tin cầu thủ.</p>
+
+<section class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Thêm cầu thủ</h2>
+        <form asp-action="SavePlayer" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <div class="form-row">
+                <div class="form-group col-md-3"><label>Họ tên</label><input asp-for="NewPlayer.FullName" name="FullName" class="form-control" required maxlength="100" /></div>
+                <div class="form-group col-md-2"><label>Vị trí</label><input asp-for="NewPlayer.Position" name="Position" class="form-control" required maxlength="50" /></div>
+                <div class="form-group col-md-2"><label>Số áo</label><input asp-for="NewPlayer.JerseyNumber" name="JerseyNumber" type="number" min="1" max="99" class="form-control" required /></div>
+                <div class="form-group col-md-2"><label>Ngày sinh</label><input name="DateOfBirth" type="date" class="form-control" /></div>
+                <div class="form-group col-md-3"><label>Ảnh URL</label><input name="ImageUrl" class="form-control" maxlength="255" /></div>
+                <div class="form-group col-md-12"><label>Tiểu sử</label><textarea name="Biography" class="form-control" rows="2"></textarea></div>
+            </div>
+            <button class="btn btn-primary" type="submit">Thêm cầu thủ</button>
+        </form>
+    </div>
+</section>
+
+<section class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Danh sách cầu thủ (@Model.Players.Count)</h2>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Họ tên</th><th>Vị trí</th><th>Số áo</th><th>Ngày sinh</th><th>Ảnh URL</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var player in Model.Players)
+                {
+                    <tr>
+                        <td colspan="6">
+                            <form asp-action="SavePlayer" method="post" class="admin-player-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="PlayerId" value="@player.PlayerId" />
+                                <div class="admin-player-grid">
+                                    <input name="FullName" value="@player.FullName" class="form-control" required maxlength="100" aria-label="Họ tên" />
+                                    <input name="Position" value="@player.Position" class="form-control" required maxlength="50" aria-label="Vị trí" />
+                                    <input name="JerseyNumber" value="@player.JerseyNumber" type="number" min="1" max="99" class="form-control" required aria-label="Số áo" />
+                                    <input name="DateOfBirth" value="@player.DateOfBirth?.ToString("yyyy-MM-dd")" type="date" class="form-control" aria-label="Ngày sinh" />
+                                    <input name="ImageUrl" value="@player.ImageUrl" class="form-control" maxlength="255" aria-label="Ảnh URL" />
+                                    <button class="btn btn-sm btn-primary">Lưu</button>
+                                </div>
+                                <textarea name="Biography" class="form-control mt-2" rows="1" placeholder="Tiểu sử">@player.Biography</textarea>
+                            </form>
+                            <form asp-action="DeletePlayer" method="post" class="text-right mt-2 mb-2" onsubmit="return confirm('Xóa cầu thủ @player.FullName?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@player.PlayerId" />
+                                <button class="btn btn-sm btn-outline-danger">Xóa cầu thủ</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+<style>
+    .admin-player-form { min-width: 760px; }
+    .admin-player-grid { display: grid; grid-template-columns: 1.4fr 1fr .6fr 1fr 1.5fr auto; gap: 8px; }
+</style>

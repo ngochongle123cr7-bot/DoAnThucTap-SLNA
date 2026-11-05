@@ -1,0 +1,95 @@
+{
+  "match": "SLNA 1 – 0 ĐỐI THỦ",
+  "events": [
+    {
+      "minute": 80,
+      "player": "Olaha",
+      "team": "SLNA",
+      "x": 34,
+      "y": 48,
+      "delayMs": 650,
+      "players": [
+        { "id": "olaha", "x": 34, "y": 48 },
+        { "id": "trong-hoang", "x": 49, "y": 63 },
+        { "id": "slna-left", "x": 23, "y": 25 },
+        { "id": "slna-right", "x": 21, "y": 74 },
+        { "id": "opponent-left", "x": 77, "y": 68 },
+        { "id": "opponent-right", "x": 88, "y": 50 }
+      ],
+      "commentary": "Olaha nhận bóng, chuyền nhanh cho đồng đội. SLNA bắt đầu lên bóng rồi bà con ơi!",
+      "voiceLine": "Olaha chuyền nhanh, SLNA lên bóng rồi bà con ơi!"
+    },
+    {
+      "minute": 82,
+      "player": "Trọng Hoàng",
+      "team": "SLNA",
+      "x": 51,
+      "y": 54,
+      "delayMs": 650,
+      "players": [
+        { "id": "olaha", "x": 42, "y": 58 },
+        { "id": "trong-hoang", "x": 51, "y": 54 },
+        { "id": "slna-left", "x": 26, "y": 34 },
+        { "id": "slna-right", "x": 30, "y": 68 },
+        { "id": "opponent-left", "x": 76, "y": 61 },
+        { "id": "opponent-right", "x": 88, "y": 49 }
+      ],
+      "commentary": "Trọng Hoàng đỡ bóng gọn gàng, chuyền sang cho đồng đội. Pha phối hợp mượt mà quá!",
+      "voiceLine": "Trọng Hoàng đỡ bóng, chuyền nhanh cho đồng đội!"
+    },
+    {
+      "minute": 84,
+      "player": "SLNA",
+      "team": "SLNA",
+      "x": 67,
+      "y": 48,
+      "delayMs": 700,
+      "players": [
+        { "id": "olaha", "x": 38, "y": 48 },
+        { "id": "trong-hoang", "x": 67, "y": 48 },
+        { "id": "slna-left", "x": 57, "y": 30 },
+        { "id": "slna-right", "x": 58, "y": 67 },
+        { "id": "opponent-left", "x": 74, "y": 66 },
+        { "id": "opponent-right", "x": 82, "y": 52 }
+      ],
+      "commentary": "Bóng được đưa sang cánh phải, SLNA đang dồn lên ép sân. Khán giả thành Vinh cổ vũ nhiệt tình quá!",
+      "voiceLine": "Bóng bên cánh phải rồi! SLNA đang ép sân, bà con cổ vũ to lên!"
+    },
+    {
+      "minute": 85,
+      "player": "Trọng Hoàng",
+      "team": "SLNA",
+      "x": 80,
+      "y": 51,
+      "delayMs": 750,
+      "players": [
+        { "id": "olaha", "x": 44, "y": 45 },
+        { "id": "trong-hoang", "x": 80, "y": 51 },
+        { "id": "slna-left", "x": 60, "y": 33 },
+        { "id": "slna-right", "x": 65, "y": 63 },
+        { "id": "opponent-left", "x": 70, "y": 68 },
+        { "id": "opponent-right", "x": 84, "y": 53 }
+      ],
+      "commentary": "Trọng Hoàng nhận bóng bên cánh phải, ngoặt vào trong. Có khoảng trống rồi, chuẩn bị dứt điểm!",
+      "voiceLine": "Trọng Hoàng ngoặt bóng vào trong, có khoảng trống rồi!"
+    },
+    {
+      "minute": 85,
+      "player": "Trọng Hoàng",
+      "team": "SLNA",
+      "x": 95,
+      "y": 50,
+      "delayMs": 800,
+      "players": [
+        { "id": "olaha", "x": 40, "y": 43 },
+        { "id": "trong-hoang", "x": 82, "y": 50 },
+        { "id": "slna-left", "x": 55, "y": 31 },
+        { "id": "slna-right", "x": 64, "y": 61 },
+        { "id": "opponent-left", "x": 73, "y": 67 },
+        { "id": "opponent-right", "x": 86, "y": 52 }
+      ],
+      "commentary": "Hoàng Bò Ghi bàn vô lưới đội nớ rồi bay ơi!, đội bạn truột chạc rồi",
+      "voiceLine": "Hoàng Bò Ghi bàn vô lưới đội nớ rồi bay ơi!, đội bạn truột chạc rồi"
+    }
+  ]
+}

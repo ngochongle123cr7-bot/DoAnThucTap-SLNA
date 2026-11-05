@@ -1,0 +1,5 @@
+@baseUrl = http://localhost:5049
+
+### Get the Vietnamese SLNA goal commentary audio
+GET {{baseUrl}}/api/speech/goal-commentary
+Accept: audio/mpeg

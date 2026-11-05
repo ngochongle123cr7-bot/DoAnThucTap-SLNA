@@ -1,0 +1,56 @@
+@model AdminMatchesViewModel
+@{
+    ViewData["Title"] = "Quản lý trận đấu";
+}
+
+<h1 class="admin-page-title">Quản lý trận đấu</h1>
+<p class="admin-page-subtitle">Thêm trận đấu mới hoặc cập nhật lịch, sân đấu, trạng thái và tỷ số.</p>
+
+<section class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Thêm trận đấu</h2>
+        <form asp-action="SaveMatch" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <div class="form-row">
+                <div class="form-group col-md-3"><label>Đối thủ</label><input asp-for="NewMatch.OpponentTeam" name="OpponentTeam" class="form-control" required maxlength="100" /></div>
+                <div class="form-group col-md-3"><label>Ngày giờ</label><input name="MatchDate" type="datetime-local" value="@Model.NewMatch.MatchDate.ToString("yyyy-MM-ddTHH:mm")" class="form-control" required /></div>
+                <div class="form-group col-md-3"><label>Sân vận động</label><input asp-for="NewMatch.Stadium" name="Stadium" class="form-control" required maxlength="100" /></div>
+                <div class="form-group col-md-3"><label>Giải đấu</label><input asp-for="NewMatch.Competition" name="Competition" class="form-control" maxlength="100" /></div>
+                <div class="form-group col-md-3"><label>Trạng thái</label><input name="Status" value="Sắp diễn ra" class="form-control" maxlength="50" /></div>
+                <div class="form-group col-md-3"><label>Tỷ số</label><input name="Score" class="form-control" maxlength="20" /></div>
+            </div>
+            <button class="btn btn-primary" type="submit">Thêm trận đấu</button>
+        </form>
+    </div>
+</section>
+
+<section class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Danh sách trận đấu (@Model.Matches.Count)</h2>
+        @foreach (var match in Model.Matches)
+        {
+            <div class="admin-record">
+                <form asp-action="SaveMatch" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="MatchId" value="@match.MatchId" />
+                    <div class="form-row align-items-end">
+                        <div class="form-group col-lg-2"><label>Đối thủ</label><input name="OpponentTeam" value="@match.OpponentTeam" class="form-control" required maxlength="100" /></div>
+                        <div class="form-group col-lg-2"><label>Ngày giờ</label><input name="MatchDate" type="datetime-local" value="@match.MatchDate.ToString("yyyy-MM-ddTHH:mm")" class="form-control" required /></div>
+                        <div class="form-group col-lg-2"><label>Sân</label><input name="Stadium" value="@match.Stadium" class="form-control" required maxlength="100" /></div>
+                        <div class="form-group col-lg-2"><label>Giải đấu</label><input name="Competition" value="@match.Competition" class="form-control" maxlength="100" /></div>
+                        <div class="form-group col-lg-2"><label>Trạng thái</label><input name="Status" value="@match.Status" class="form-control" maxlength="50" /></div>
+                        <div class="form-group col-lg-1"><label>Tỷ số</label><input name="Score" value="@match.Score" class="form-control" maxlength="20" /></div>
+                        <div class="form-group col-lg-1 d-flex"><button class="btn btn-sm btn-primary mr-1">Lưu</button></div>
+                    </div>
+                </form>
+                <form asp-action="DeleteMatch" method="post" class="text-right mt-n3 mb-2" onsubmit="return confirm('Xóa trận đấu này?');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@match.MatchId" />
+                    <button class="btn btn-sm btn-outline-danger">Xóa trận</button>
+                </form>
+            </div>
+        }
+    </div>
+</section>
+<style>.admin-record { padding: 14px 0 4px; border-bottom: 1px solid #e8edf3; } .admin-record label { color: #68788e; font-size: .78rem; }</style>

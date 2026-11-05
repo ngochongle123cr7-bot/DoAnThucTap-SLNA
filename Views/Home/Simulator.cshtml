@@ -1,0 +1,279 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cửa sổ 2 - Tool Giả lập 100 người mua vé Khán đài B</title>
+    <link rel="stylesheet" href="~/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/style.css" />
+    <style>
+        body {
+            background: #091322;
+            color: #e5edf7;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .sim-card {
+            background: #0d1e34;
+            border: 1px solid rgba(253, 184, 19, 0.35);
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .sim-badge {
+            background: rgba(253, 184, 19, 0.15);
+            color: #fdb813;
+            border: 1px solid #fdb813;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        .sim-title {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+        .sim-subtitle {
+            font-size: 0.85rem;
+            color: #9ab0cc;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        .sim-control-group {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 18px;
+        }
+        .sim-btn-rush {
+            background: linear-gradient(135deg, #ff3b30, #ff9500);
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 800;
+            padding: 14px 20px;
+            border: 0;
+            border-radius: 8px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 4px 18px rgba(255, 59, 48, 0.45);
+            transition: all 0.25s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .sim-btn-rush:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(255, 59, 48, 0.7);
+        }
+        .sim-btn-rush:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .sim-btn-reset {
+            background: rgba(255, 255, 255, 0.08);
+            color: #c9d7ea;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+        .sim-btn-reset:hover {
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+        }
+        .sim-terminal {
+            background: #050b14;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: "SF Mono", "Fira Code", Consolas, monospace;
+            font-size: 0.78rem;
+            color: #5af78e;
+            height: 180px;
+            overflow-y: auto;
+            margin-top: 18px;
+            line-height: 1.5;
+        }
+        .sim-terminal .log-line {
+            margin-bottom: 4px;
+            word-break: break-all;
+        }
+        .sim-terminal .log-alert { color: #ff5b5b; font-weight: bold; }
+        .sim-terminal .log-price { color: #ffd45d; font-weight: bold; }
+        .sim-terminal .log-ok { color: #5af78e; }
+        .sim-terminal .log-info { color: #57c7ff; }
+        .channel-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2ecc71;
+            box-shadow: 0 0 8px #2ecc71;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sim-card">
+        <span class="sim-badge">CỬA SỔ 2 · TOOL BẢO VỆ ĐỒ ÁN</span>
+        <h1 class="sim-title">⚡ Giả Lập Mua Vé Ồ Ạt</h1>
+        <p class="sim-subtitle">
+            <span class="channel-indicator"></span>Kênh đồng bộ Real-time: <strong>BroadcastChannel (0ms delay)</strong><br />
+            Đặt cửa sổ này song song với <strong>Cửa sổ 1 (Khách hàng A đang xem sơ đồ nhiệt)</strong> để thấy sơ đồ nhiệt tự động rực đỏ và giá vé nhảy số!
+        </p>
+
+        <div class="sim-control-group">
+            <div class="form-group mb-2">
+                <label class="small text-muted font-weight-bold">KHU VỰC MỤC TIÊU:</label>
+                <select id="target-zone" class="form-control form-control-sm bg-dark text-white border-secondary">
+                    <option value="B8-B9-B10" selected>Khán đài B (B8 · B9 · B10) - Đang 76% (Vùng Vàng)</option>
+                    <option value="A2">Khán đài A2 - Đang 73% (Vùng Vàng)</option>
+                    <option value="C6">Khán đài C6 - Đang 68% (Vùng Vàng)</option>
+                    <option value="A5">Khán đài A5 - Đang 42% (Vùng Xanh)</option>
+                </select>
+            </div>
+            <div class="form-group mb-0">
+                <label class="small text-muted font-weight-bold">SỐ LƯỢNG NGƯỜI MUA ĐỒNG LOẠT:</label>
+                <div class="d-flex align-items-center">
+                    <button type="button" class="btn btn-sm btn-outline-warning mr-2 active buyer-preset" data-count="100">🔥 100 Người</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mr-2 buyer-preset" data-count="50">50 Người</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary buyer-preset" data-count="200">⚡ 200 Người (Cơn sốt vé)</button>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="sim-btn-rush" id="btn-trigger-rush">
+            🚀 KÍCH HOẠT 100 NGƯỜI Ồ ẠT MUA VÉ
+        </button>
+
+        <button type="button" class="sim-btn-reset" id="btn-reset-rush">
+            🔄 Đặt lại trạng thái gốc ở Cửa sổ 1
+        </button>
+
+        <div class="sim-terminal" id="terminal-log">
+            <div class="log-line log-info">[HỆ THỐNG SẴN SÀNG] Đã mở kênh truyền tín hiệu thời gian thực.</div>
+            <div class="log-line log-ok">[HƯỚNG DẪN] Nhấn nút đỏ bên trên để kích hoạt 100 người ồ ạt mua vé.</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("slna_realtime_ticket_rush") : null;
+            const logBox = document.getElementById("terminal-log");
+            const btnRush = document.getElementById("btn-trigger-rush");
+            const btnReset = document.getElementById("btn-reset-rush");
+            const selectZone = document.getElementById("target-zone");
+            let buyerCount = 100;
+
+            function log(msg, type = "log-info") {
+                const now = new Date();
+                const timeStr = now.toTimeString().split(" ")[0] + "." + String(now.getMilliseconds()).padStart(3, "0");
+                const line = document.createElement("div");
+                line.className = "log-line " + type;
+                line.textContent = `[${timeStr}] ${msg}`;
+                logBox.appendChild(line);
+                logBox.scrollTop = logBox.scrollHeight;
+            }
+
+            // Chọn số lượng khách mua
+            document.querySelectorAll(".buyer-preset").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".buyer-preset").forEach(b => {
+                        b.classList.remove("active", "btn-outline-warning");
+                        b.classList.add("btn-outline-secondary");
+                    });
+                    btn.classList.add("active", "btn-outline-warning");
+                    btn.classList.remove("btn-outline-secondary");
+                    buyerCount = Number(btn.dataset.count);
+                    btnRush.innerHTML = `🚀 KÍCH HOẠT ${buyerCount} NGƯỜI Ồ ẠT MUA VÉ`;
+                    log(`Đã chọn số lượng: ${buyerCount} người mua đồng thời.`);
+                });
+            });
+
+            // Gửi thông điệp Broadcast
+            function broadcast(data) {
+                if (channel) {
+                    channel.postMessage(data);
+                }
+                try {
+                    localStorage.setItem("slna_rush_event", JSON.stringify({ ...data, _ts: Date.now() }));
+                } catch (e) {}
+            }
+
+            // Kích hoạt mua vé ồ ạt
+            btnRush.addEventListener("click", function () {
+                const zone = selectZone.value;
+                const zoneName = selectZone.options[selectZone.selectedIndex].text.split(" - ")[0];
+
+                btnRush.disabled = true;
+                log(`🚀 KÍCH HOẠT: Bắt đầu đưa ${buyerCount} khách truy cập vào ${zoneName}...`, "log-alert");
+
+                // Gửi lệnh kích hoạt sang Cửa sổ 1
+                broadcast({
+                    type: "START_RUSH",
+                    zone: zone,
+                    zoneName: zoneName,
+                    buyerCount: buyerCount,
+                    basePrice: 70000,
+                    peakPrice: 105000
+                });
+
+                // Mô phỏng từng đợt mua trên log của Cửa sổ 2
+                let wave = 0;
+                const totalWaves = 5;
+                const ticketsPerWave = Math.ceil(buyerCount / totalWaves);
+                let soldSoFar = 0;
+
+                const waveInterval = setInterval(() => {
+                    wave++;
+                    soldSoFar += ticketsPerWave;
+                    if (soldSoFar > buyerCount) soldSoFar = buyerCount;
+
+                    const percent = Math.min(98, 76 + Math.round((soldSoFar / buyerCount) * 22));
+                    const currentPrice = Math.round(70000 + (35000 * (soldSoFar / buyerCount)));
+
+                    if (percent >= 80 && wave === 2) {
+                        log(`🔥 [ĐỢT ${wave}] +${ticketsPerWave} vé | Lấp đầy: ${percent}% -> VƯỢT 80% (Sơ đồ nhiệt chuyển ĐỎ RỰC)`, "log-alert");
+                    } else if (wave === 3) {
+                        log(`📈 [DYNAMIC PRICING] Nhu cầu tăng vọt +200%! Giá vé tự động nhảy số: ${currentPrice.toLocaleString("vi-VN")} đ`, "log-price");
+                    } else {
+                        log(`📦 [ĐỢT ${wave}] +${ticketsPerWave} vé đã thanh toán thành công (Tổng: ${soldSoFar}/${buyerCount} vé)`, "log-ok");
+                    }
+
+                    if (wave >= totalWaves) {
+                        clearInterval(waveInterval);
+                        log(`🎉 HOÀN TẤT: Toàn bộ ${buyerCount} vé đã chốt! Giá vé đạt đỉnh: 105.000 đ (+50%).`, "log-price");
+                        log(`✅ Cửa sổ 1 đã hiển thị Sơ đồ nhiệt ĐỎ RỰC và lan tỏa sóng nhiệt hoàn chỉnh mà không cần F5!`, "log-ok");
+                        btnRush.disabled = false;
+                    }
+                }, 600);
+            });
+
+            // Đặt lại trạng thái gốc
+            btnReset.addEventListener("click", function () {
+                const zone = selectZone.value;
+                broadcast({
+                    type: "RESET_RUSH",
+                    zone: zone
+                });
+                log(`🔄 ĐÃ GỬI LỆNH ĐẶT LẠI: Cửa sổ 1 đã trở về trạng thái 76% ban đầu.`, "log-ok");
+            });
+        });
+    </script>
+</body>
+</html>

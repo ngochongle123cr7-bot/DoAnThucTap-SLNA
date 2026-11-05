@@ -1,0 +1,255 @@
+@model DoAnSLNA.ViewModels.TicketSalesViewModel
+@{
+    ViewData["Title"] = "Mua vé - Sân Vinh";
+}
+
+<section class="ticket-sales-page">
+    <div class="container">
+        <div class="ticket-sales-header">
+            <div>
+                <span class="section-eyebrow">SLNA FC · SÂN VẬN ĐỘNG VINH</span>
+                <h1>CHỌN VÉ TRẬN ĐẤU</h1>
+                <p>Chọn khu khán đài trên sơ đồ để xem hạng vé, giá và chỗ còn.</p>
+            </div>
+            <a asp-controller="Home" asp-action="Index" class="ticket-back-link">← Về trang chủ</a>
+        </div>
+
+        @if (Model.Matches.Count > 0)
+        {
+            <form asp-controller="Tickets" asp-action="Index" method="get" class="ticket-sales-match-picker">
+                <label for="salesMatchId">Trận đấu</label>
+                <select id="salesMatchId" name="matchId" class="form-control" onchange="this.form.submit()">
+                    @foreach (var match in Model.Matches)
+                    {
+                        <option value="@match.MatchId" selected="@(Model.SelectedMatchId == match.MatchId)">
+                            SLNA – @match.OpponentTeam · @match.MatchDate.ToString("dd/MM/yyyy HH:mm")
+                        </option>
+                    }
+                </select>
+            </form>
+        }
+
+        @if (Model.IsSampleData)
+        {
+            <div class="ticket-sales-sample-notice" role="status">
+                Chưa có vé của trận này trong hệ thống. Giá và số chỗ dưới đây là dữ liệu mẫu để minh họa, không phải tình trạng bán vé thật.
+            </div>
+        }
+        else if (Model.TicketZones.Any(zone => zone.IsDemo))
+        {
+            <div class="ticket-sales-sample-notice" role="status">
+                Số vé mô phỏng được ghi chú riêng; đây không phải giao dịch mua vé thật.
+            </div>
+        }
+
+        <div class="ticket-sales-card">
+            <div class="ticket-sales-map-column">
+                <div class="ticket-sales-map-heading">
+                    <strong>SƠ ĐỒ KHÁN ĐÀI SÂN VINH</strong>
+                    <span>@(Model.SelectedMatch is null ? "Trận đấu minh họa" : $"SLNA – {Model.SelectedMatch.OpponentTeam}")</span>
+                </div>
+                <div class="ticket-sales-map" aria-label="Sơ đồ khu vé sân vận động Vinh">
+                    <div class="ticket-sales-seats ticket-sales-seats-a">
+                        @foreach (var section in Model.StadiumSections.Where(section => section.CssClass.StartsWith("sales-stand-a", StringComparison.Ordinal)))
+                        {
+                            @await Html.PartialAsync("_TicketSalesSection", section)
+                        }
+                    </div>
+                    <div class="ticket-sales-seats ticket-sales-seats-b">
+                        @foreach (var section in Model.StadiumSections.Where(section => section.CssClass.StartsWith("sales-stand-b", StringComparison.Ordinal)))
+                        {
+                            @await Html.PartialAsync("_TicketSalesSection", section)
+                        }
+                    </div>
+                    <div class="ticket-sales-seats ticket-sales-seats-c">
+                        @foreach (var section in Model.StadiumSections.Where(section => section.CssClass.StartsWith("sales-stand-c", StringComparison.Ordinal)))
+                        {
+                            @await Html.PartialAsync("_TicketSalesSection", section)
+                        }
+                    </div>
+                    <div class="ticket-sales-seats ticket-sales-seats-d">
+                        @foreach (var section in Model.StadiumSections.Where(section => section.CssClass.StartsWith("sales-stand-d", StringComparison.Ordinal)))
+                        {
+                            @await Html.PartialAsync("_TicketSalesSection", section)
+                        }
+                    </div>
+                    <div class="ticket-sales-pitch" aria-label="Sân bóng">
+                        <span class="ticket-sales-halfway"></span>
+                        <span class="ticket-sales-center-circle"></span>
+                        <span class="ticket-sales-box ticket-sales-box-left"></span>
+                        <span class="ticket-sales-box ticket-sales-box-right"></span>
+                    </div>
+                    <span class="ticket-sales-stand-name ticket-sales-name-a">KHÁN ĐÀI A</span>
+                    <span class="ticket-sales-stand-name ticket-sales-name-b">KHÁN ĐÀI B</span>
+                    <span class="ticket-sales-stand-name ticket-sales-name-c">KHÁN ĐÀI C</span>
+                    <span class="ticket-sales-stand-name ticket-sales-name-d">KHÁN ĐÀI D</span>
+                </div>
+                <div class="ticket-sales-legend">
+                    <span>Ít vé đã bán</span>
+                    <i class="ticket-sales-heat-scale" role="img" aria-label="Thang màu từ tỷ lệ lấp đầy thấp đến cao"></i>
+                    <span>Nhiều vé đã bán</span>
+                    <span><i class="ticket-soldout-swatch"></i>Hết vé / chưa mở bán</span>
+                </div>
+                <small class="ticket-sales-caption">Sơ đồ minh họa bố cục Sân Vinh; vị trí ghế chi tiết có thể thay đổi theo từng trận.</small>
+            </div>
+
+            <div class="ticket-sales-catalog">
+                <div class="ticket-sales-catalog-heading">
+                    <div>
+                        <span class="section-eyebrow">CHỌN KHU KHÁN ĐÀI</span>
+                        <h2>Các vé đang bán</h2>
+                    </div>
+                    <span>@Model.TicketZones.Count hạng vé</span>
+                </div>
+                <div class="ticket-sales-list">
+                    @foreach (var zone in Model.TicketZones)
+                    {
+                        <article class="ticket-sales-item" data-sales-zone="@zone.Name">
+                            <div class="ticket-sales-crest" aria-hidden="true">SLNA</div>
+                            <div class="ticket-sales-item-info">
+                                <h3>@zone.Name</h3>
+                                <strong>
+                                    @if (zone.Price.HasValue)
+                                    {
+                                        @string.Format(System.Globalization.CultureInfo.GetCultureInfo("vi-VN"), "{0:N0} VNĐ", zone.Price.Value)
+                                    }
+                                    else
+                                    {
+                                        <span>Chưa công bố giá</span>
+                                    }
+                                </strong>
+                                <span>Còn @zone.AvailableSeats / @zone.TotalSeats chỗ · @zone.OccupancyPercent% đã lấp đầy</span>
+                                @if (zone.SimulatedSoldSeats > 0)
+                                {
+                                    <small>Trong đó có @zone.SimulatedSoldSeats vé mô phỏng</small>
+                                }
+                                <div class="ticket-sales-progress"><span style="width:@zone.OccupancyPercent%"></span></div>
+                            </div>
+                            <button type="button" class="ticket-sales-select" data-select-zone="@zone.Name">Chọn khu</button>
+                        </article>
+                    }
+                </div>
+                <div class="ticket-sales-selection" id="ticket-sales-selection" aria-live="polite">
+                    Chọn một khu trên sơ đồ hoặc trong danh sách để xem hạng vé.
+                </div>
+                <p class="ticket-sales-disclaimer">Chức năng thanh toán và giữ chỗ trực tuyến chưa được bật.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const mapSections = document.querySelectorAll(".ticket-sales-section[data-zone]");
+            const ticketCards = document.querySelectorAll(".ticket-sales-item[data-sales-zone]");
+            const selection = document.getElementById("ticket-sales-selection");
+            const selectZone = (zoneName) => {
+                mapSections.forEach((section) => {
+                    const selected = section.dataset.zone === zoneName;
+                    section.classList.toggle("is-selected", selected);
+                    section.setAttribute("aria-pressed", selected.toString());
+                });
+                ticketCards.forEach((card) => {
+                    card.classList.toggle("is-selected", card.dataset.salesZone === zoneName);
+                });
+                if (selection) {
+                    selection.textContent = "Đang chọn: " + zoneName + ". Thanh toán và giữ chỗ chưa được bật.";
+                }
+            };
+
+            mapSections.forEach((section) => {
+                section.addEventListener("click", () => selectZone(section.dataset.zone));
+            });
+            document.querySelectorAll("[data-select-zone]").forEach((button) => {
+                button.addEventListener("click", () => selectZone(button.dataset.selectZone));
+            });
+
+            window.applyDynamicPricing = function (zoneData) {
+                const zoneElements = document.querySelectorAll(
+                    ".zone-meter, .ticket-sales-item, [data-ticket-zone], [data-sales-zone]"
+                );
+
+                const getPercentForZone = (element) => {
+                    const zoneName = (
+                        element.dataset.ticketZone ||
+                        element.dataset.salesZone ||
+                        element.getAttribute("data-zone") ||
+                        (element.querySelector("h3, strong") ? element.querySelector("h3, strong").textContent : "") ||
+                        ""
+                    ).trim();
+
+                    if (zoneData) {
+                        if (Array.isArray(zoneData)) {
+                            const found = zoneData.find((item) => {
+                                if (!item) return false;
+                                const itemKey = (item.name || item.zone || item.id || "").toString().trim();
+                                return itemKey && (
+                                    zoneName === itemKey ||
+                                    zoneName.includes(itemKey) ||
+                                    itemKey.includes(zoneName)
+                                );
+                            });
+                            if (found && typeof (found.percent ?? found.occupancy) === "number") {
+                                return Number(found.percent ?? found.occupancy);
+                            }
+                        } else if (typeof zoneData === "object") {
+                            for (const key of Object.keys(zoneData)) {
+                                if (
+                                    zoneName === key ||
+                                    zoneName.includes(key) ||
+                                    key.includes(zoneName)
+                                ) {
+                                    return Number(zoneData[key]);
+                                }
+                            }
+                        }
+                    }
+
+                    if (element.dataset.occupancy !== undefined) {
+                        return Number(element.dataset.occupancy);
+                    }
+                    if (element.dataset.percent !== undefined) {
+                        return Number(element.dataset.percent);
+                    }
+
+                    const barSpan = element.querySelector(".zone-track > span, .ticket-sales-progress > span, .progress-bar");
+                    if (barSpan && barSpan.style.width) {
+                        const parsed = parseFloat(barSpan.style.width);
+                        if (!isNaN(parsed)) return parsed;
+                    }
+
+                    return null;
+                };
+
+                zoneElements.forEach((element) => {
+                    const progressBar = element.querySelector(
+                        ".zone-track, .ticket-sales-progress, .progress, .progress-bar"
+                    );
+                    if (!progressBar) return;
+
+                    const existingBadge = element.querySelector(".ai-pricing-badge");
+                    if (existingBadge) {
+                        existingBadge.remove();
+                    }
+
+                    const percent = getPercentForZone(element);
+                    if (percent === null || isNaN(percent)) return;
+
+                    let badgeHtml = "";
+                    if (percent > 80) {
+                        badgeHtml = '<div class="ai-pricing-badge ai-badge-high ai-badge-pulse" role="status">⚡ AI: Nhu cầu cao - Giá vé đang tăng 15%</div>';
+                    } else if (percent < 50) {
+                        badgeHtml = '<div class="ai-pricing-badge ai-badge-low" role="status">🎁 AI Gợi ý: Mua ngay để nhận combo nước uống</div>';
+                    }
+
+                    if (badgeHtml) {
+                        progressBar.insertAdjacentHTML("beforebegin", badgeHtml);
+                    }
+                });
+            };
+
+            window.applyDynamicPricing();
+        })();
+    </script>
+}

@@ -1,0 +1,62 @@
+@model MatchListViewModel
+@{
+    ViewData["Title"] = "Lịch thi đấu & Kết quả";
+}
+
+<section class="site-section py-5">
+    <div class="container">
+        <h1 class="heading mb-5">LỊCH THI ĐẤU &amp; KẾT QUẢ</h1>
+
+        <h2 class="h3 text-warning mb-3">Trận sắp tới</h2>
+        @if (Model.UpcomingMatches.Count == 0)
+        {
+            <p class="mb-5">Chưa có trận đấu sắp tới được cập nhật.</p>
+        }
+        else
+        {
+            <div class="table-responsive mb-5">
+                <table class="table custom-table">
+                    <thead><tr><th>Ngày giờ</th><th>Giải đấu</th><th>Trận đấu</th><th>Sân</th><th>Trạng thái</th></tr></thead>
+                    <tbody>
+                        @foreach (var match in Model.UpcomingMatches)
+                        {
+                            <tr>
+                                <td>@match.MatchDate.ToString("HH:mm dd/MM/yyyy")</td>
+                                <td>@(match.Competition ?? "—")</td>
+                                <td><strong class="text-white">SLNA</strong> – @match.OpponentTeam</td>
+                                <td>@match.Stadium</td>
+                                <td>@(match.Status ?? "Sắp diễn ra")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <h2 class="h3 text-warning mb-3">Kết quả đã đấu</h2>
+        @if (Model.CompletedMatches.Count == 0)
+        {
+            <p>Chưa có trận đấu đã diễn ra.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table custom-table">
+                    <thead><tr><th>Ngày</th><th>Giải đấu</th><th>Trận đấu</th><th>Tỷ số / Trạng thái</th><th>Sân</th></tr></thead>
+                    <tbody>
+                        @foreach (var match in Model.CompletedMatches)
+                        {
+                            <tr>
+                                <td>@match.MatchDate.ToString("dd/MM/yyyy")</td>
+                                <td>@(match.Competition ?? "—")</td>
+                                <td><strong class="text-white">SLNA</strong> – @match.OpponentTeam</td>
+                                <td>@(match.Score ?? match.Status ?? "Tỷ số chưa cập nhật")</td>
+                                <td>@match.Stadium</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

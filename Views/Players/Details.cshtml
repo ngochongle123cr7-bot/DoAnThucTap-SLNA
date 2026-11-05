@@ -1,0 +1,62 @@
+@model Player
+@{
+    ViewData["Title"] = Model.FullName;
+    var fallbackImage = Url.Content("~/images/LogoSLNA.png");
+    var photo = PlayerImageCatalog.Resolve(Model, fallbackImage);
+}
+
+<section class="site-section py-5">
+    <div class="container">
+        <a asp-action="Index" class="text-warning">← Quay lại đội hình</a>
+        <div class="row mt-4">
+            <div class="col-md-5 mb-4">
+                <img src="@photo.Url" data-fallback="@fallbackImage" onerror="this.onerror=null;this.src=this.dataset.fallback;this.classList.add('player-image-fallback');" alt="@Model.FullName" class="img-fluid player-detail-image" />
+                @if (photo.SourceUrl is not null)
+                {
+                    <small class="d-block mt-2">Ảnh tư liệu: <a href="@photo.SourceUrl" target="_blank" rel="noopener">@photo.Attribution</a>.</small>
+                }
+            </div>
+            <div class="col-md-7">
+                <span class="text-warning">CẦU THỦ SLNA · SỐ ÁO #@Model.JerseyNumber</span>
+                <h1 class="mt-2">@Model.FullName</h1>
+                <p class="lead">@Model.Position</p>
+                <dl class="row player-facts">
+                    <dt class="col-sm-4">Số áo</dt><dd class="col-sm-8">#@Model.JerseyNumber</dd>
+                    <dt class="col-sm-4">Vị trí</dt><dd class="col-sm-8">@Model.Position</dd>
+                    <dt class="col-sm-4">Ngày sinh</dt><dd class="col-sm-8">@(Model.DateOfBirth?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")</dd>
+                    <dt class="col-sm-4">Chiều cao</dt><dd class="col-sm-8">Chưa cập nhật trong dữ liệu cầu thủ</dd>
+                    <dt class="col-sm-4">Cân nặng</dt><dd class="col-sm-8">Chưa cập nhật trong dữ liệu cầu thủ</dd>
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(Model.Biography))
+                {
+                    <p>@Model.Biography</p>
+                }
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h2 class="heading mb-4">CHỈ SỐ THI ĐẤU</h2>
+            @if (Model.PlayerStats.Count == 0)
+            {
+                <p>Chưa có thống kê thi đấu được cập nhật.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table custom-table">
+                        <thead><tr><th>Mùa giải</th><th>Ra sân</th><th>Bàn thắng</th><th>Kiến tạo</th><th>Thẻ vàng</th><th>Thẻ đỏ</th></tr></thead>
+                        <tbody>
+                            @foreach (var stat in Model.PlayerStats.OrderByDescending(item => item.Season))
+                            {
+                                <tr>
+                                    <td>@stat.Season</td><td>@(stat.Appearances ?? 0)</td><td>@(stat.Goals ?? 0)</td>
+                                    <td>@(stat.Assists ?? 0)</td><td>@(stat.YellowCards ?? 0)</td><td>@(stat.RedCards ?? 0)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</section>

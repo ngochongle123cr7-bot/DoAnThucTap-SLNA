@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>SLNA FC - Hệ thống Quản lý Câu lạc bộ</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="~/fonts/icomoon/style.css">
+
+  <link rel="stylesheet" href="~/css/bootstrap/bootstrap.css">
+  <link rel="stylesheet" href="~/css/jquery-ui.css">
+  <link rel="stylesheet" href="~/css/owl.carousel.min.css">
+  <link rel="stylesheet" href="~/css/owl.theme.default.min.css">
+  <link rel="stylesheet" href="~/css/owl.theme.default.min.css">
+
+  <link rel="stylesheet" href="~/css/jquery.fancybox.min.css">
+
+  <link rel="stylesheet" href="~/css/bootstrap-datepicker.css">
+
+  <link rel="stylesheet" href="~/fonts/flaticon/font/flaticon.css">
+
+  <link rel="stylesheet" href="~/css/aos.css">
+
+  <link rel="stylesheet" href="~/css/style.css">
+
+  <style>
+    .auth-pill-btn {
+      background: #FDB813 !important;
+      color: #07172c !important;
+      font-weight: 700 !important;
+      padding: 6px 18px !important;
+      border-radius: 20px !important;
+      transition: all 0.3s ease !important;
+      display: inline-block !important;
+      margin-left: 5px;
+      text-transform: uppercase;
+      font-size: 0.8rem !important;
+      letter-spacing: 0.5px;
+    }
+    .auth-pill-btn:hover {
+      background: #ffffff !important;
+      color: #07172c !important;
+      box-shadow: 0 4px 15px rgba(253, 184, 19, 0.4);
+      transform: translateY(-1px);
+    }
+    .auth-nav-link {
+      font-weight: 600;
+      color: #ffffff !important;
+      transition: color 0.2s ease;
+    }
+    .auth-nav-link:hover {
+      color: #FDB813 !important;
+    }
+    .user-profile-link {
+      background: rgba(253, 184, 19, 0.1);
+      border: 1px solid rgba(253, 184, 19, 0.3);
+      border-radius: 20px;
+      padding: 5px 15px !important;
+    }
+    .user-profile-link:hover {
+      background: rgba(253, 184, 19, 0.25);
+    }
+  </style>
+</head>
+
+<body class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Tickets" ? "ticket-sales-layout" : string.Empty)">
+
+  <div class="site-wrap">
+
+    <div class="site-mobile-menu site-navbar-target">
+      <div class="site-mobile-menu-header">
+        <div class="site-mobile-menu-close">
+          <span class="icon-close2 js-menu-toggle"></span>
+        </div>
+      </div>
+      <div class="site-mobile-menu-body"></div>
+    </div>
+
+
+    <header class="site-navbar py-3" role="banner">
+      <div class="container">
+        <div class="d-flex align-items-center justify-content-between">
+          <!-- Logo SLNA FC -->
+          <div class="site-logo">
+            <a asp-controller="Home" asp-action="Index" class="d-flex align-items-center text-decoration-none">
+              <img src="~/images/LogoSLNA.png" alt="Logo SLNA FC" style="height: 70px; width: auto; filter: drop-shadow(0 0 12px rgba(253, 184, 19, 0.5)); transition: transform 0.3s ease;">
+              <div class="ml-3 d-none d-sm-block text-left">
+                <div style="font-size: 1.35rem; font-weight: 900; color: var(--slna-yellow); letter-spacing: 1.5px; line-height: 1.1; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">SLNA FC</div>
+                <div style="font-size: 0.72rem; font-weight: 700; color: #FFFFFF; letter-spacing: 1.2px; opacity: 0.95; text-transform: uppercase;">Sông Lam Nghệ An</div>
+              </div>
+            </a>
+          </div>
+
+          <!-- Menu Navigation -->
+          <div>
+            <nav class="site-navigation position-relative text-right" role="navigation">
+              <ul class="site-menu main-menu js-clone-nav mr-auto d-none d-lg-block mb-0">
+                <li><a asp-controller="Home" asp-action="Index" class="nav-link">Trang Chủ</a></li>
+                <li><a asp-controller="Matches" asp-action="Index" class="nav-link">Lịch Thi Đấu</a></li>
+                <li><a asp-controller="Tickets" asp-action="Index" class="nav-link">Mua Vé</a></li>
+                <li><a asp-controller="Players" asp-action="Index" class="nav-link">Đội Hình</a></li>
+                <li><a href="#" class="nav-link">Tin Tức</a></li>
+                <li><a href="#" class="nav-link">Liên Hệ</a></li>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li><a asp-controller="Admin" asp-action="Index" class="nav-link text-warning font-weight-bold">Quản Trị</a></li>
+                    }
+                    <li class="has-children">
+                        <a href="javascript:void(0)" class="nav-link text-warning font-weight-bold user-profile-link">
+                            <span class="icon-user mr-1"></span> @User.Identity.Name
+                        </a>
+                        <ul class="dropdown">
+                            <li><a asp-controller="Account" asp-action="Profile"><span class="icon-user mr-2"></span> Hồ Sơ Cá Nhân</a></li>
+                            <li><a asp-controller="Account" asp-action="Logout"><span class="icon-sign-out mr-2 text-danger"></span> Đăng Xuất</a></li>
+                        </ul>
+                    </li>
+                }
+                else
+                {
+                    <li><a asp-controller="Account" asp-action="Login" class="nav-link auth-nav-link">Đăng Nhập</a></li>
+                    <li><a asp-controller="Account" asp-action="Register" class="nav-link auth-pill-btn">Đăng Ký</a></li>
+                }
+              </ul>
+            </nav>
+
+            <a href="#" class="d-inline-block d-lg-none site-menu-toggle js-menu-toggle text-black float-right text-white"><span
+                class="icon-menu h3 text-white"></span></a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    @RenderBody()
+
+<footer class="footer-section">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-3">
+            <div class="widget mb-3">
+              <h3>News</h3>
+              <ul class="list-unstyled links">
+                <li><a href="#">All</a></li>
+                <li><a href="#">Club News</a></li>
+                <li><a href="#">Media Center</a></li>
+                <li><a href="#">Video</a></li>
+                <li><a href="#">RSS</a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <div class="widget mb-3">
+              <h3>Tickets</h3>
+              <ul class="list-unstyled links">
+                <li><a href="#">Online Ticket</a></li>
+                <li><a href="#">Payment and Prices</a></li>
+                <li><a href="#">Contact &amp; Booking</a></li>
+                <li><a href="#">Tickets</a></li>
+                <li><a href="#">Coupon</a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <div class="widget mb-3">
+              <h3>Matches</h3>
+              <ul class="list-unstyled links">
+                <li><a href="#">Standings</a></li>
+                <li><a href="#">World Cup</a></li>
+                <li><a href="#">La Lega</a></li>
+                <li><a href="#">Hyper Cup</a></li>
+                <li><a href="#">World League</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="widget mb-3">
+              <h3>Social</h3>
+              <ul class="list-unstyled links">
+                <li><a href="#">Twitter</a></li>
+                <li><a href="#">Facebook</a></li>
+                <li><a href="#">Instagram</a></li>
+                <li><a href="#">Youtube</a></li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="row text-center">
+          <div class="col-md-12">
+            <div class=" pt-5">
+              <p>
+                <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+                Copyright &copy;
+                <script>
+                  document.write(new Date().getFullYear());
+                </script> All rights reserved | This template is made with <i class="icon-heart"
+                  aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a>
+                <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </footer>
+
+
+
+  </div>
+  <!-- .site-wrap -->
+
+  <script src="~/js/jquery-3.3.1.min.js"></script>
+  <script src="~/js/jquery-migrate-3.0.1.min.js"></script>
+  <script src="~/js/jquery-ui.js"></script>
+  <script src="~/js/popper.min.js"></script>
+  <script src="~/js/bootstrap.min.js"></script>
+  <script src="~/js/owl.carousel.min.js"></script>
+  <script src="~/js/jquery.stellar.min.js"></script>
+  <script src="~/js/jquery.countdown.min.js"></script>
+  <script src="~/js/bootstrap-datepicker.min.js"></script>
+  <script src="~/js/jquery.easing.1.3.js"></script>
+  <script src="~/js/aos.js"></script>
+  <script src="~/js/jquery.fancybox.min.js"></script>
+  <script src="~/js/jquery.sticky.js"></script>
+  <script src="~/js/jquery.mb.YTPlayer.min.js"></script>
+
+
+  <script src="~/js/main.js"></script>
+  @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

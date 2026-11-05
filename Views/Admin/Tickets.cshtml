@@ -1,0 +1,137 @@
+@model AdminTicketsViewModel
+@{
+    ViewData["Title"] = "Quản lý vé và đặt vé";
+}
+
+<h1 class="admin-page-title">Vé &amp; đặt vé</h1>
+<p class="admin-page-subtitle">Quản lý vé theo trận, cập nhật trạng thái thanh toán và xử lý lượt đặt.</p>
+
+<section class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Thêm vé</h2>
+        <form asp-action="SaveTicket" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label>Trận đấu</label>
+                    <select name="MatchId" class="form-control" required>
+                        <option value="">Chọn trận đấu</option>
+                        @foreach (var match in Model.Matches)
+                        {
+                            <option value="@match.MatchId">@match.MatchDate.ToString("dd/MM/yyyy HH:mm") · SLNA - @match.OpponentTeam</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group col-md-2"><label>Khu</label><input name="SeatZone" class="form-control" required maxlength="50" /></div>
+                <div class="form-group col-md-2"><label>Số ghế</label><input name="SeatNumber" class="form-control" required maxlength="20" /></div>
+                <div class="form-group col-md-2"><label>Giá (đ)</label><input name="Price" type="number" min="0.01" step="0.01" class="form-control" required /></div>
+                <div class="form-group col-md-2"><label>Trạng thái</label><select name="Status" class="form-control"><option>Available</option><option>Sold</option><option>Sold-Demo</option></select></div>
+            </div>
+            <button class="btn btn-primary" type="submit">Thêm vé</button>
+        </form>
+    </div>
+</section>
+
+<section class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Danh sách vé (@Model.Tickets.Count)</h2>
+        @if (Model.Tickets.Count == 300)
+        {
+            <p class="text-muted small">Đang hiển thị tối đa 300 vé gần nhất theo lịch trận.</p>
+        }
+        @if (Model.Tickets.Count == 0)
+        {
+            <p class="text-muted mb-0">Chưa có vé nào. Hãy thêm trận đấu trước khi tạo vé.</p>
+        }
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Trận</th><th>Khu</th><th>Ghế</th><th>Giá</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <tbody>
+                @foreach (var ticket in Model.Tickets)
+                {
+                    <tr>
+                        <td colspan="6">
+                            <div class="admin-ticket-grid">
+                                <form asp-action="SaveTicket" method="post" class="admin-ticket-edit">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="TicketId" value="@ticket.TicketId" />
+                                    <select name="MatchId" class="form-control" required>
+                                        @foreach (var match in Model.Matches)
+                                        {
+                                            <option value="@match.MatchId" selected="@(match.MatchId == ticket.MatchId)">@match.MatchDate.ToString("dd/MM/yy") · @match.OpponentTeam</option>
+                                        }
+                                    </select>
+                                    <input name="SeatZone" value="@ticket.SeatZone" class="form-control" required maxlength="50" aria-label="Khu" />
+                                    <input name="SeatNumber" value="@ticket.SeatNumber" class="form-control" required maxlength="20" aria-label="Số ghế" />
+                                    <input name="Price" value="@ticket.Price" type="number" min="0.01" step="0.01" class="form-control" required aria-label="Giá" />
+                                    <select name="Status" class="form-control">
+                                        <option value="Available" selected="@(ticket.Status == "Available" || ticket.Status == null)">Available</option>
+                                        <option value="Sold" selected="@(ticket.Status == "Sold")">Sold</option>
+                                        <option value="Sold-Demo" selected="@(ticket.Status == "Sold-Demo")">Sold-Demo</option>
+                                    </select>
+                                    <button class="btn btn-sm btn-primary">Lưu</button>
+                                </form>
+                                <form asp-action="DeleteTicket" method="post" onsubmit="return confirm('Xóa vé @ticket.SeatZone - @ticket.SeatNumber?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@ticket.TicketId" />
+                                    <button class="btn btn-sm btn-outline-danger">Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Đặt vé (@Model.Bookings.Count)</h2>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Mã</th><th>Khách hàng</th><th>Ngày đặt</th><th>Vé</th><th>Tổng tiền</th><th>Thanh toán</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var booking in Model.Bookings)
+                {
+                    <tr>
+                        <td>@booking.BookingId</td>
+                        <td>@booking.CustomerName<br /><small class="text-muted">@booking.CustomerPhone</small></td>
+                        <td>@(booking.BookingDate?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                        <td>@booking.TicketCount</td>
+                        <td>@booking.TotalAmount.ToString("N0") đ</td>
+                        <td>
+                            <form asp-action="UpdateBooking" method="post" class="d-flex">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="BookingId" value="@booking.BookingId" />
+                                <select name="PaymentStatus" class="form-control form-control-sm mr-1">
+                                    <option value="Pending" selected="@(booking.PaymentStatus == "Pending")">Pending</option>
+                                    <option value="Paid" selected="@(booking.PaymentStatus == "Paid")">Paid</option>
+                                    <option value="Cancelled" selected="@(booking.PaymentStatus == "Cancelled")">Cancelled</option>
+                                    <option value="Refunded" selected="@(booking.PaymentStatus == "Refunded")">Refunded</option>
+                                </select>
+                                <button class="btn btn-sm btn-primary">Lưu</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form asp-action="DeleteBooking" method="post" onsubmit="return confirm('Xóa lượt đặt vé #@booking.BookingId? Vé liên quan sẽ được giải phóng nếu không còn lượt đặt khác.');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@booking.BookingId" />
+                                <button class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<style>
+    .admin-ticket-grid { display: grid; grid-template-columns: 2fr .8fr .8fr .9fr .9fr auto auto; gap: 8px; min-width: 820px; }
+    .admin-ticket-edit { display: contents; }
+    @@media (max-width: 600px) { .admin-ticket-grid { grid-template-columns: 1fr 1fr; } }
+</style>

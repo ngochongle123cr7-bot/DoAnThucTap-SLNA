@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - SLNA Admin</title>
+    <link rel="stylesheet" href="~/css/bootstrap/bootstrap.css" />
+    <link rel="stylesheet" href="~/fonts/icomoon/style.css" />
+    <link rel="stylesheet" href="~/css/style.css" />
+    <style>
+        html, body { min-height: 100%; background: #f2f5fa; }
+        body { color: #1c2c42; }
+        .admin-shell { min-height: 100vh; display: flex; }
+        .admin-sidebar { width: 258px; flex: 0 0 258px; background: #07172c; color: #d5deeb; padding: 24px 16px; display: flex; flex-direction: column; }
+        .admin-brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 24px; color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.12); }
+        .admin-brand img { width: 44px; height: 44px; object-fit: contain; }
+        .admin-brand strong { display: block; color: #fdb813; font-size: 1.12rem; letter-spacing: .05em; }
+        .admin-brand small { display: block; color: #aab8ca; font-size: .7rem; }
+        .admin-nav-label { margin: 26px 10px 10px; color: #8292a8; font-size: .68rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+        .admin-nav { display: grid; gap: 5px; }
+        .admin-nav a { display: flex; align-items: center; gap: 12px; padding: 12px 13px; border-radius: 8px; color: #d5deeb; text-decoration: none; font-size: .9rem; transition: background .15s ease, color .15s ease; }
+        .admin-nav a:hover, .admin-nav a.active { color: #fff; background: #173653; }
+        .admin-nav a.active { box-shadow: inset 3px 0 #fdb813; }
+        .admin-nav a > span:first-child { width: 18px; color: #fdb813; text-align: center; }
+        .admin-sidebar-bottom { margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.12); }
+        .admin-logout { width: 100%; padding: 11px 13px; border: 0; border-radius: 8px; background: rgba(255,89,89,.1); color: #ff9b9b; text-align: left; }
+        .admin-logout:hover { background: rgba(255,89,89,.2); }
+        .admin-main { min-width: 0; flex: 1; }
+        .admin-topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; background: #fff; border-bottom: 1px solid #e3e9f1; }
+        .admin-topbar strong { color: #12233a; }
+        .admin-content { padding: 30px 32px; }
+        .admin-page-title { margin: 0; color: #12233a; font-size: 1.65rem; font-weight: 750; }
+        .admin-page-subtitle { margin: 5px 0 22px; color: #708096; }
+        .admin-alert { border: 0; border-radius: 9px; }
+        @@media (max-width: 800px) {
+            .admin-shell { display: block; }
+            .admin-sidebar { width: 100%; padding: 14px; }
+            .admin-brand { padding-bottom: 12px; }
+            .admin-nav-label { margin-top: 13px; }
+            .admin-nav { display: flex; flex-wrap: wrap; }
+            .admin-nav a { padding: 9px 11px; }
+            .admin-sidebar-bottom { margin-top: 12px; padding-top: 12px; }
+            .admin-logout { width: auto; }
+            .admin-topbar { height: 56px; padding: 0 18px; }
+            .admin-content { padding: 22px 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <a asp-controller="Admin" asp-action="Index" class="admin-brand">
+                <img src="~/images/LogoSLNA.png" alt="SLNA" />
+                <span><strong>SLNA FC</strong><small>TRANG QUẢN TRỊ</small></span>
+            </a>
+            <div class="admin-nav-label">Quản lý hệ thống</div>
+            <nav class="admin-nav" aria-label="Điều hướng quản trị">
+                <a asp-controller="Admin" asp-action="Index" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
+                    <span class="icon-dashboard"></span><span>Tổng quan</span>
+                </a>
+                <a asp-controller="Admin" asp-action="Users" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Users" ? "active" : "")">
+                    <span class="icon-users"></span><span>Tài khoản</span>
+                </a>
+                <a asp-controller="Admin" asp-action="Matches" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Matches" ? "active" : "")">
+                    <span class="icon-calendar"></span><span>Trận đấu</span>
+                </a>
+                <a asp-controller="Admin" asp-action="Players" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Players" ? "active" : "")">
+                    <span class="icon-user"></span><span>Cầu thủ</span>
+                </a>
+                <a asp-controller="Admin" asp-action="Tickets" class="@(ViewContext.RouteData.Values["action"]?.ToString() == "Tickets" ? "active" : "")">
+                    <span class="icon-ticket"></span><span>Vé &amp; đặt vé</span>
+                </a>
+            </nav>
+            <div class="admin-sidebar-bottom">
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="admin-logout"><span class="icon-sign-out mr-2"></span>Đăng xuất</button>
+                </form>
+            </div>
+        </aside>
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <strong>Bảng điều khiển SLNA FC</strong>
+                <span class="text-muted"><span class="icon-user mr-1"></span>@User.Identity?.Name</span>
+            </header>
+            <div class="admin-content">
+                @if (TempData["AdminSuccess"] is string success)
+                {
+                    <div class="alert alert-success admin-alert" role="status">@success</div>
+                }
+                @if (TempData["AdminError"] is string error)
+                {
+                    <div class="alert alert-danger admin-alert" role="alert">@error</div>
+                }
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

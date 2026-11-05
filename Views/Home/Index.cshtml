@@ -1,0 +1,1186 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Trang Chủ - CLB Bóng Đá Sông Lam Nghệ An";
+    var fallbackImage = Url.Content("~/images/LogoSLNA.png");
+    var keyPlayerPhoto = Model.KeyPlayer is null ? null : PlayerImageCatalog.Resolve(Model.KeyPlayer, fallbackImage);
+}
+
+<section class="hero overlay home-match-hero" style="background-image: url('@Url.Content("~/images/bg_3.jpg")'); background-position: center; background-size: cover;">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <span class="section-eyebrow">TÂM ĐIỂM SÂN VINH</span>
+                <h1 class="display-4 font-weight-bold text-white mt-3">CHẢO LỬA<br /><span class="text-warning">XỨ NGHỆ ĐANG GỌI!</span></h1>
+                @if (Model.NextMatch is not null)
+                {
+                    <div class="matchup-line"><span>SLNA</span><span class="matchup-vs">VS</span><span>@Model.NextMatch.OpponentTeam</span></div>
+                    <p class="match-date">@Model.NextMatch.MatchDate.ToString("HH:mm · ddd, dd/MM/yyyy")</p>
+                    <p class="match-venue">@Model.NextMatch.Stadium · @(Model.NextMatch.Competition ?? "V.League 1")</p>
+                    <div id="home-countdown" class="mb-4" data-countdown="@Model.NextMatch.MatchDate.ToString("yyyy/MM/dd HH:mm:ss")"></div>
+                }
+                <a href="#smart-ticketing" class="btn btn-primary btn-lg ticket-cta">MUA VÉ NGAY <span aria-hidden="true">→</span></a>
+                <a asp-controller="Matches" asp-action="Index" class="btn btn-outline-gold btn-lg ml-2">LỊCH THI ĐẤU</a>
+                @if (Model.IsDemoNextMatch)
+                {
+                    <p class="demo-notice mt-3 mb-0">Lịch SLNA – Hoàng Anh Gia Lai và thời gian đếm ngược là dữ liệu minh họa; chưa có trận sắp tới trong cơ sở dữ liệu.</p>
+                }
+            </div>
+            <div class="col-lg-5 mt-4 mt-lg-0">
+                <div class="prediction-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 mb-0">AI NHẬN ĐỊNH TRẬN ĐẤU</h2>
+                        <span class="demo-pill">MINH HỌA</span>
+                    </div>
+                    <div class="prediction-bars">
+                        <div><span>SLNA</span><strong>65%</strong><div class="prediction-track"><span style="width:65%"></span></div></div>
+                        <div><span>Hòa</span><strong>20%</strong><div class="prediction-track"><span style="width:20%"></span></div></div>
+                        <div><span>@Model.NextMatch?.OpponentTeam</span><strong>15%</strong><div class="prediction-track"><span style="width:15%"></span></div></div>
+                    </div>
+                    <div class="key-player-callout">
+                        @if (Model.KeyPlayer is not null && keyPlayerPhoto is not null)
+                        {
+                            <img src="@keyPlayerPhoto.Url" data-fallback="@fallbackImage" onerror="this.onerror=null;this.src=this.dataset.fallback;" alt="@Model.KeyPlayer.FullName" />
+                            <div><small>CẦU THỦ ĐÁNG CHÚ Ý</small><h3>@Model.KeyPlayer.FullName</h3><span>Dự đoán: 1 bàn thắng hoặc kiến tạo</span></div>
+                        }
+                        else
+                        {
+                            <img src="@Url.Content("~/images/LogoSLNA.png")" alt="SLNA" />
+                            <div><small>CẦU THỦ ĐÁNG CHÚ Ý</small><h3>Michael Olaha</h3><span>Dự đoán minh họa: 1 bàn thắng hoặc kiến tạo</span></div>
+                        }
+                    </div>
+                    <div class="match-weather"><span aria-hidden="true">☀</span><div><strong>NẮNG ĐẸP · 28°C</strong><small>Dự báo minh họa tại sân Vinh lúc 17:00</small></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="smart-ticketing" class="home-feature-section ticketing-section">
+    <div class="container">
+        <div class="section-heading-row">
+            <div><span class="section-eyebrow">VÉ THÔNG MINH</span><h2 class="heading">SỨC NÓNG KHÁN ĐÀI</h2></div>
+            <div class="d-flex align-items-center flex-wrap">
+                <button type="button" class="btn btn-sm btn-outline-warning mr-2 mb-1" id="btn-open-simulator" title="Mở Cửa sổ 2 để giả lập 100 người mua vé">
+                    🖥️ MỞ CỬA SỔ 2 (TOOL GIẢ LẬP)
+                </button>
+                <span class="demo-pill mb-1">@(Model.TicketZones.Any(zone => zone.IsDemo) ? "CÓ VÉ MÔ PHỎNG" : Model.TicketZones.Any() ? "THEO VÉ TRONG HỆ THỐNG" : "CHƯA CÓ DỮ LIỆU VÉ")</span>
+            </div>
+        </div>
+        <div class="smart-ticket-card ticketing-panel">
+            @if (Model.TicketMatches.Count > 0)
+            {
+                <form action="@Url.Action("Index", "Home")#smart-ticketing" method="get" class="ticket-match-picker">
+                    <label for="ticketMatchId">Chọn trận đấu để xem tình trạng vé</label>
+                    <div class="ticket-match-picker-controls">
+                        <select id="ticketMatchId" name="ticketMatchId" class="form-control">
+                            @foreach (var match in Model.TicketMatches)
+                            {
+                                <option value="@match.MatchId" selected="@(Model.SelectedTicketMatchId == match.MatchId)">
+                                    SLNA – @match.OpponentTeam · @match.MatchDate.ToString("dd/MM/yyyy HH:mm")
+                                </option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-primary">XEM SƠ ĐỒ</button>
+                    </div>
+                </form>
+            }
+            <div class="row align-items-center ticket-layout">
+                <div class="col-lg-5">
+                    <div class="mini-stand-map" aria-label="Sơ đồ khán đài sân vận động Vinh">
+                        <div class="stadium-map-title">SƠ ĐỒ KHÁN ĐÀI SÂN VẬN ĐỘNG VINH</div>
+                        <div class="stadium-track" aria-hidden="true"></div>
+                        @foreach (var standSection in Model.StadiumSections)
+                        {
+                            if (standSection.TicketZone is not null)
+                            {
+                                var zone = standSection.TicketZone;
+                                var heatClass = zone.OccupancyPercent >= 80 ? "heat-critical" : zone.OccupancyPercent >= 50 ? "heat-high" : "heat-low";
+                                <button type="button"
+                                        class="stadium-zone @standSection.CssClass @heatClass"
+                                        style="--heat-hue: @(145 - Math.Clamp(zone.OccupancyPercent, 0, 100) * 145 / 100)"
+                                        data-ticket-zone="@zone.Name"
+                                        data-total="@zone.TotalSeats"
+                                        data-sold="@zone.SoldSeats"
+                                        data-actual="@zone.ActualSoldSeats"
+                                        data-simulated="@zone.SimulatedSoldSeats"
+                                        data-available="@zone.AvailableSeats"
+                                        data-occupancy="@zone.OccupancyPercent"
+                                        data-demo="@zone.IsDemo.ToString().ToLowerInvariant()"
+                                        aria-pressed="false"
+                                        aria-label="@standSection.Label, @zone.OccupancyPercent% đã lấp đầy">
+                                    <span>@standSection.Label</span><small>@zone.OccupancyPercent% đã bán</small>
+                                </button>
+                            }
+                            else
+                            {
+                                <div class="stadium-zone @standSection.CssClass heat-no-data" aria-label="@standSection.Label, chưa có dữ liệu vé">
+                                    <span>@standSection.Label</span><small>Chưa có dữ liệu</small>
+                                </div>
+                            }
+                        }
+                        <div class="heatmap-pitch" aria-label="Sân bóng">
+                            <span class="heatmap-halfway"></span>
+                            <span class="heatmap-center-circle"></span>
+                            <span class="heatmap-box heatmap-box-left"></span>
+                            <span class="heatmap-box heatmap-box-right"></span>
+                            <span class="stadium-pitch-badge">SLNA</span>
+                        </div>
+                        <span class="stadium-gate gate-b8">CỔNG B8</span>
+                        <span class="stadium-gate gate-b10">CỔNG B10</span>
+                        <span class="stadium-gate gate-c6">CỔNG C6</span>
+                        <span class="stadium-gate gate-a5">CỔNG A5</span>
+                        <span class="stadium-gate gate-a3">CỔNG A3</span>
+                        <span class="stadium-gate gate-a1">CỔNG A1 / VIP</span>
+                        <span class="stadium-gate gate-a2">CỔNG A2</span>
+                        <span class="stadium-gate gate-d12">CỔNG D12</span>
+                    </div>
+                    <p class="stadium-map-caption mb-2">Sơ đồ mô phỏng theo mặt bằng sân Vinh · bấm vào khu có dữ liệu để xem chi tiết.</p>
+                    <div class="ticket-heat-legend" aria-label="Chú giải mức độ lấp đầy">
+                        <div class="ticket-heat-scale">
+                            <span>0%</span>
+                            <div class="ticket-heat-gradient" role="img" aria-label="Thang màu từ xanh còn nhiều chỗ đến đỏ gần hết vé"></div>
+                            <span>100%</span>
+                        </div>
+                        <div class="ticket-heat-scale-labels">
+                            <span>Còn nhiều chỗ</span>
+                            <span>Lấp đầy trung bình</span>
+                            <span>Sắp hết vé</span>
+                        </div>
+                        <span class="heat-no-data-label"><i class="heat-legend-no-data"></i>Khu chưa có dữ liệu vé</span>
+                    </div>
+                    <a asp-controller="Tickets" asp-action="Index" asp-route-matchId="@Model.SelectedTicketMatchId" class="btn btn-primary btn-block mt-2">ĐẾN TRANG MUA VÉ</a>
+                    <small class="demo-notice d-block mt-2">Xem sơ đồ nhiệt và tình trạng vé theo trận đấu đã chọn.</small>
+                </div>
+                <div class="col-lg-7 mt-4 mt-lg-0">
+                    @if (Model.TicketZones.Any(zone => zone.IsDemo))
+                    {
+                        <p class="ticket-data-notice" role="status">Một phần vé đã bán là dữ liệu mô phỏng để trình diễn sơ đồ nhiệt, không phải giao dịch hoặc khách mua thật.</p>
+                    }
+                    @if (Model.TicketZones.Count == 0)
+                    {
+                        <p class="mb-0">Chưa có dữ liệu vé cho trận này trong hệ thống.</p>
+                    }
+                    else
+                    {
+                        <div id="rush-alert-container"></div>
+                        <div class="ticket-zone-list" aria-label="Tình trạng vé theo khán đài">
+                            @foreach (var zone in Model.TicketZones)
+                            {
+                                var heatClass = zone.OccupancyPercent >= 80 ? "heat-critical" : zone.OccupancyPercent >= 50 ? "heat-high" : "heat-low";
+                                <button type="button"
+                                        class="zone-meter @heatClass"
+                                        style="--heat-hue: @(145 - Math.Clamp(zone.OccupancyPercent, 0, 100) * 145 / 100)"
+                                        data-ticket-zone="@zone.Name"
+                                        data-total="@zone.TotalSeats"
+                                        data-sold="@zone.SoldSeats"
+                                        data-actual="@zone.ActualSoldSeats"
+                                        data-simulated="@zone.SimulatedSoldSeats"
+                                        data-available="@zone.AvailableSeats"
+                                        data-occupancy="@zone.OccupancyPercent"
+                                        data-base-price="@(zone.Price ?? 70000)"
+                                        data-demo="@zone.IsDemo.ToString().ToLowerInvariant()"
+                                        aria-pressed="false">
+                                    <span class="d-flex justify-content-between"><strong>@zone.Name</strong><span class="zone-occupancy-badge">@zone.OccupancyPercent% đã lấp đầy</span></span>
+                                    <div class="d-flex justify-content-between align-items-center my-1">
+                                        <small class="text-white-50">Giá vé hiện tại:</small>
+                                        <span class="zone-price-display">@(string.Format(System.Globalization.CultureInfo.GetCultureInfo("vi-VN"), "{0:N0} đ", zone.Price ?? 70000))</span>
+                                    </div>
+                                    <span class="zone-track"><span style="width:@zone.OccupancyPercent%"></span></span>
+                                    <small class="zone-detail-summary">@zone.SoldSeats / @zone.TotalSeats ghế đã bán · còn @zone.AvailableSeats vé · thật @zone.ActualSoldSeats@(zone.SimulatedSoldSeats > 0 ? $" · mô phỏng {zone.SimulatedSoldSeats}" : "")</small>
+                                </button>
+                            }
+                        </div>
+                        <div class="ticket-zone-details" id="ticket-zone-details" aria-live="polite">
+                            <strong id="ticket-zone-details-title">Chọn một khán đài</strong>
+                            <p id="ticket-zone-details-content" class="mb-0">Thông tin tổng số ghế, vé đã bán, vé còn và tỷ lệ lấp đầy sẽ hiển thị tại đây.</p>
+                        </div>
+                    }
+                    <div class="price-alert"><span aria-hidden="true">⚡</span><div class="price-alert-track"><p>Nhu cầu mua vé khán đài A đang tăng · AI dự báo giá vé có thể điều chỉnh tăng 10% trong 2 giờ tới · Chốt vé giữ chỗ ngay!</p></div></div>
+                    <small class="demo-notice d-block mt-2">Số liệu lấy từ vé đã lưu trong hệ thống; đây không phải số lượng khán giả đang có mặt tại sân.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="home-feature-section highlight-section">
+    <div class="container">
+        <div class="section-heading-row">
+            <div><span class="section-eyebrow">2D MATCH REPLAY</span><h2 class="heading">TÁI HIỆN TRẬN ĐẤU 2D</h2></div>
+            <span class="demo-pill">KỊCH BẢN JSON · MINH HỌA</span>
+        </div>
+        <h3 class="h4 text-white mb-4">Xem lại siêu phẩm vòng trước qua lăng kính 2D</h3>
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="tactics-board" id="highlight-board">
+                    <div class="pitch-legend" aria-hidden="true"><span><i></i> SLNA</span><span><i></i> ĐỐI THỦ</span></div>
+                    <div class="pitch-line pitch-halfway"></div><div class="pitch-circle"></div>
+                    <div class="pitch-box pitch-box-left"></div><div class="pitch-box pitch-box-right"></div>
+                    <div class="pitch-goal pitch-goal-left"></div><div class="pitch-goal pitch-goal-right"></div>
+                    <div class="pitch-player pitch-player-one" data-player-id="olaha"></div><div class="pitch-player pitch-player-two" data-player-id="trong-hoang"></div>
+                    <div class="pitch-player pitch-player-three" data-player-id="slna-left"></div><div class="pitch-player pitch-player-four" data-player-id="slna-right"></div>
+                    <div class="pitch-player pitch-player-five" data-player-id="opponent-left"></div><div class="pitch-player pitch-player-six" data-player-id="opponent-right"></div>
+                    <div class="pitch-player-label pitch-player-label-one" data-player-label-for="olaha">Olaha</div>
+                    <div class="pitch-player-label pitch-player-label-two" data-player-label-for="trong-hoang">Trọng Hoàng</div>
+                    <div class="pitch-shot-arrow" aria-hidden="true"></div>
+                    <div class="pitch-net" aria-hidden="true"></div>
+                    <div class="pitch-ball" id="highlight-ball" aria-label="Quả bóng">⚽</div>
+                    <div class="highlight-overlay" id="highlight-status">SA BÀN TRẬN ĐẤU · NHẤN PHÁT LẠI</div>
+                    <div class="highlight-scoreboard" id="highlight-score">SLNA 0 – 0 ĐỐI THỦ</div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center mt-3">
+                    <button type="button" class="btn btn-primary mr-2 mb-2" id="play-highlight">▶ PHÁT LẠI</button>
+                    <button type="button" class="btn btn-outline-gold mb-2" id="highlight-sound" aria-pressed="false">🔊 Bật lời bình tiếng Việt</button>
+                </div>
+                <audio id="highlight-commentary-audio" class="highlight-commentary-audio" controls preload="none" hidden></audio>
+                <small class="demo-notice">Lời bình tiếng Việt mô phỏng bàn thắng của SLNA (hỗ trợ giọng AI & trình duyệt Web Speech).</small>
+            </div>
+            <div class="col-lg-4 mt-4 mt-lg-0">
+                <div class="highlight-commentary replay-commentary"><span class="section-eyebrow">BÌNH LUẬN VIÊN · PHÚT 85</span><h3 class="text-white mt-2">TRỌNG HOÀNG!</h3><p id="highlight-caption" class="mb-0">Sẵn sàng xem lại kịch bản bàn thắng mẫu.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="home-feature-section merchandise-section">
+    <div class="container">
+        <div class="section-heading-row">
+            <div><span class="section-eyebrow">GỢI Ý THEO TRẬN ĐẤU</span><h2 class="heading">TIẾP LỬA XỨ NGHỆ</h2></div>
+            <span class="demo-pill">CÁ NHÂN HÓA MINH HỌA</span>
+        </div>
+        <div class="merchandise-card" id="merchandise-card" data-product-id="@(Model.FeaturedProduct?.ProductId.ToString() ?? "")" data-weather-condition="sunny">
+            <div class="merchandise-icon" aria-hidden="true">👕</div>
+            <div class="merchandise-copy">
+                <small id="merchandise-kicker">GỢI Ý TRƯỚC TRẬN</small>
+                <h3 id="merchandise-title">Sản phẩm SLNA dành cho ngày thi đấu</h3>
+                <p id="merchandise-message">Xem highlight để nhận gợi ý áo đấu theo cầu thủ bạn yêu thích.</p>
+                @if (Model.FeaturedProduct is not null)
+                {
+                    <div class="merchandise-product">
+                        <img src="@Model.FeaturedProductImageUrl" alt="@Model.FeaturedProduct.ProductName" />
+                        <div><strong>@Model.FeaturedProduct.ProductName</strong><span>@Model.FeaturedProduct.Price.ToString("N0") đ · Còn @Model.FeaturedProduct.StockQuantity sản phẩm</span></div>
+                    </div>
+                }
+                else
+                {
+                    <small class="demo-notice">Sản phẩm số 9 là gợi ý minh họa; chưa tìm thấy sản phẩm áo đấu tương ứng trong danh mục.</small>
+                }
+                <small class="demo-notice d-block mt-2">Thời tiết và cá nhân hóa highlight là dữ liệu minh họa. Chưa có chức năng đặt hàng trực tiếp.</small>
+                <button type="button" class="btn btn-outline-gold btn-sm mt-3" id="weather-preview-toggle" aria-pressed="false">Mô phỏng kịch bản trời mưa</button>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="site-section py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="heading mb-0">CẦU THỦ NỔI BẬT</h2>
+            <a asp-controller="Players" asp-action="Index" class="text-warning">Xem toàn đội →</a>
+        </div>
+        <div class="row">
+            @if (Model.FeaturedPlayers.Count == 0)
+            {
+                <div class="col-12"><p>Chưa có dữ liệu cầu thủ.</p></div>
+            }
+            @for (var i = 0; i < Model.FeaturedPlayers.Count; i++)
+            {
+                var player = Model.FeaturedPlayers[i];
+                var photo = PlayerImageCatalog.Resolve(player, fallbackImage);
+                var goals = player.PlayerStats.Sum(stat => stat.Goals ?? 0);
+                var appearances = player.PlayerStats.Sum(stat => stat.Appearances ?? 0);
+                <div class="col-6 col-md-3 mb-4">
+                    <div class="player-card h-100">
+                        <a asp-controller="Players" asp-action="Details" asp-route-id="@player.PlayerId" class="player-card-content d-block">
+                        <img src="@photo.Url" data-fallback="@fallbackImage" onerror="this.onerror=null;this.src=this.dataset.fallback;this.classList.add('player-image-fallback');" alt="@player.FullName" class="img-fluid player-card-image" loading="lazy" />
+                        <div class="p-3">
+                            <span class="text-warning">#@player.JerseyNumber · @player.Position</span>
+                            <h4 class="mt-1 mb-2">@player.FullName</h4>
+                            <small>@goals bàn thắng · @appearances lần ra sân</small>
+                        </div>
+                        </a>
+                        @if (photo.SourceUrl is not null)
+                        {
+                            <small class="player-photo-credit d-block px-3 pb-3"><a href="@photo.SourceUrl" target="_blank" rel="noopener">@photo.Attribution</a></small>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="latest-news py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="heading mb-0">TIN TỨC SLNA MỚI NHẤT</h2>
+        </div>
+        <div class="row">
+            @if (Model.LatestNews.Count == 0)
+            {
+                <div class="col-12"><p>Chưa có tin tức được xuất bản.</p></div>
+            }
+            @for (var i = 0; i < Model.LatestNews.Count; i++)
+            {
+                var news = Model.LatestNews[i];
+                var imageUrl = string.IsNullOrWhiteSpace(news.ThumbnailUrl) ? Url.Content($"~/images/img_{i + 1}.jpg") : news.ThumbnailUrl;
+                <article class="col-md-4 mb-3">
+                    <div class="post-entry h-100">
+                        <img src="@imageUrl" alt="@news.Title" class="img-fluid news-card-image" loading="lazy" />
+                        <div class="p-3">
+                            <small class="text-warning">@(news.PublishDate?.ToString("dd/MM/yyyy") ?? "Tin mới")</small>
+                            <h3 class="h5 mt-2">@news.Title</h3>
+                            @if (!string.IsNullOrWhiteSpace(news.Summary))
+                            {
+                                <p class="mb-0">@news.Summary</p>
+                            }
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="home-feature-section auto-news-section">
+    <div class="container">
+        <div class="section-heading-row">
+            <div><span class="section-eyebrow">AI AUTO-NEWS</span><h2 class="heading">BÁO CÁO SAU TRẬN</h2></div>
+            <span class="demo-pill">BẢN XEM TRƯỚC</span>
+        </div>
+        @if (Model.LatestNews.Count > 0)
+        {
+            var report = Model.LatestNews[0];
+            <article class="auto-news-card">
+                <img src="@(string.IsNullOrWhiteSpace(report.ThumbnailUrl) ? Url.Content("~/images/img_1.jpg") : report.ThumbnailUrl)" alt="@report.Title" loading="lazy" />
+                <div><small>NGUỒN BÀI VIẾT · @(report.PublishDate?.ToString("dd/MM/yyyy") ?? "Chưa rõ ngày")</small><h3>@report.Title</h3><p>@(string.IsNullOrWhiteSpace(report.Summary) ? "Bài viết chưa có phần tóm tắt." : report.Summary)</p></div>
+            </article>
+        }
+        else
+        {
+            <p>Chưa có bài viết để tạo báo cáo sau trận.</p>
+        }
+        <small class="demo-notice d-block mt-3">Nội dung trên lấy từ tin tức trong cơ sở dữ liệu, không phải bài báo do AI tự sinh. Chưa kết nối mô hình AI tạo nội dung.</small>
+    </div>
+</section>
+
+<section class="home-feature-section fan-zone-section">
+    <div class="container">
+        <div class="section-heading-row">
+            <div><span class="section-eyebrow">CỘNG ĐỒNG XỨ NGHỆ</span><h2 class="heading">FAN ZONE · NHIỆT KẾ CẢM XÚC</h2></div>
+            <span class="demo-pill">TÂM TRẠNG MINH HỌA</span>
+        </div>
+        <div class="row">
+            <div class="col-lg-5 mb-4">
+                <div class="sentiment-card">
+                    <div class="d-flex justify-content-between align-items-center"><h3 class="h5 mb-0">Đang rất phấn khích</h3><strong>88%</strong></div>
+                    <div class="sentiment-track mt-3"><span style="width:88%"></span></div>
+                    <small>Giá trị mẫu · chưa phân tích bình luận Fanpage</small>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="leaderboard-card">
+                    <h3 class="h5 mb-3">🏅 FAN CỨNG XỨ NGHỆ · THÁNG NÀY</h3>
+                    @if (Model.FanLeaderboard.Count > 0)
+                    {
+                        @foreach (var fan in Model.FanLeaderboard)
+                        {
+                            <div class="leaderboard-row"><span class="leaderboard-rank">#@fan.Rank</span><strong>CĐV Xứ Nghệ #@fan.Rank</strong><span>@fan.TicketsPurchased vé đã mua</span></div>
+                        }
+                        <small class="demo-notice d-block mt-2">Dữ liệu tổng hợp từ vé đã đặt; tên người mua được ẩn danh.</small>
+                    }
+                    else
+                    {
+                        <p class="mb-0">Chưa có giao dịch vé trong tháng để lập bảng xếp hạng.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="mascot-assistant">
+    <div class="mascot-message" id="mascot-message" hidden>
+        <p>Rảnh rỗi thả vài câu tiếng Nghệ với tui mồ, hỏi mua vé cũng trả lời luôn nha!</p>
+        <a href="#smart-ticketing" class="btn btn-primary btn-sm">Xem thông tin vé</a>
+        <small class="d-block mt-2">Trợ lý minh họa · chưa kết nối chatbot.</small>
+    </div>
+    <button type="button" class="mascot-button" id="mascot-toggle" aria-label="Mở trợ lý SLNA" aria-expanded="false">🐯</button>
+</div>
+
+@section Scripts {
+    <script type="application/json" id="highlight-data">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.GoalHighlight, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)))</script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var countdown = document.getElementById("home-countdown");
+            if (countdown && countdown.dataset.countdown) {
+                var targetTime = new Date(countdown.dataset.countdown.replace(/-/g, "/")).getTime();
+                var updateCountdown = function () {
+                    var secondsLeft = Math.max(0, Math.floor((targetTime - Date.now()) / 1000));
+                    var days = Math.floor(secondsLeft / 86400);
+                    var hours = Math.floor((secondsLeft % 86400) / 3600);
+                    var minutes = Math.floor((secondsLeft % 3600) / 60);
+                    var seconds = secondsLeft % 60;
+                    countdown.innerHTML =
+                        '<span class="countdown-block"><span class="label">' + days + '</span> ngày </span>' +
+                        '<span class="countdown-block"><span class="label">' + String(hours).padStart(2, "0") + '</span> giờ </span>' +
+                        '<span class="countdown-block"><span class="label">' + String(minutes).padStart(2, "0") + '</span> phút </span>' +
+                        '<span class="countdown-block"><span class="label">' + String(seconds).padStart(2, "0") + '</span> giây</span>';
+                };
+                updateCountdown();
+                window.setInterval(updateCountdown, 1000);
+            }
+
+            var soundEnabled = false;
+            var soundButton = document.getElementById("highlight-sound");
+            var replayButton = document.getElementById("play-highlight");
+            var board = document.getElementById("highlight-board");
+            var ball = document.getElementById("highlight-ball");
+            var caption = document.getElementById("highlight-caption");
+            var status = document.getElementById("highlight-status");
+            var commentaryAudio = document.getElementById("highlight-commentary-audio");
+            var commentaryAudioUrl = null;
+            var goalCommentaryText = "Hoàng Bò ghi bàn vô lưới đội nớ rồi bay ơi! Đội bạn truột chạc rồi!";
+
+            var speakCommentary = function (text) {
+                if (!('speechSynthesis' in window)) return;
+                try {
+                    window.speechSynthesis.cancel();
+                    var utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = "vi-VN";
+                    utterance.rate = 1.0;
+                    var voices = window.speechSynthesis.getVoices();
+                    var viVoice = voices.find(function (v) {
+                        return v.lang && (v.lang.toLowerCase().indexOf("vi") !== -1 || v.lang.toLowerCase().indexOf("vie") !== -1);
+                    });
+                    if (viVoice) {
+                        utterance.voice = viVoice;
+                    }
+                    window.speechSynthesis.speak(utterance);
+                } catch (e) {
+                    console.error("speechSynthesis error:", e);
+                }
+            };
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = function () {
+                    window.speechSynthesis.getVoices();
+                };
+            }
+
+            var fetchAudioBlob = async function () {
+                try {
+                    var response = await fetch("/api/speech/goal-commentary", {
+                        method: "GET",
+                        headers: { "Accept": "audio/mpeg, application/problem+json" }
+                    });
+                    if (response.ok) {
+                        var blob = await response.blob();
+                        if (blob && blob.size > 0) return blob;
+                    }
+                } catch (e) {
+                    console.warn("API speech fetch failed, trying static file:", e);
+                }
+
+                try {
+                    var staticRes = await fetch("/audio/slna-goal-commentary.mp3");
+                    if (staticRes.ok) {
+                        var staticBlob = await staticRes.blob();
+                        if (staticBlob && staticBlob.size > 0) return staticBlob;
+                    }
+                } catch (e) {
+                    console.warn("Static audio fetch failed:", e);
+                }
+                return null;
+            };
+
+            if (soundButton) {
+                soundButton.addEventListener("click", async function () {
+                    if (soundEnabled) {
+                        soundEnabled = false;
+                        if (commentaryAudio) {
+                            commentaryAudio.pause();
+                            commentaryAudio.currentTime = 0;
+                            commentaryAudio.hidden = true;
+                        }
+                        if ('speechSynthesis' in window) {
+                            window.speechSynthesis.cancel();
+                        }
+                        soundButton.setAttribute("aria-pressed", "false");
+                        soundButton.textContent = "🔊 Bật lời bình tiếng Việt";
+                        if (status) {
+                            status.textContent = "ĐÃ TẮT LỜI BÌNH";
+                        }
+                        return;
+                    }
+
+                    soundButton.disabled = true;
+                    soundButton.textContent = "Đang kết nối lời bình...";
+                    if (status) {
+                        status.textContent = "ĐANG TẢI LỜI BÌNH TIẾNG VIỆT...";
+                    }
+
+                    try {
+                        var audioBlob = await fetchAudioBlob();
+
+                        if (audioBlob) {
+                            if (commentaryAudioUrl) {
+                                URL.revokeObjectURL(commentaryAudioUrl);
+                            }
+                            commentaryAudioUrl = URL.createObjectURL(audioBlob);
+                            commentaryAudio.src = commentaryAudioUrl;
+                            commentaryAudio.hidden = false;
+                            commentaryAudio.load();
+                            soundEnabled = true;
+                            soundButton.setAttribute("aria-pressed", "true");
+                            soundButton.textContent = "🔇 Tắt lời bình";
+                            if (status) {
+                                status.textContent = "ĐÃ SẴN SÀNG LỜI BÌNH TIẾNG VIỆT · BẤM PHÁT LẠI";
+                            }
+                            try {
+                                await commentaryAudio.play();
+                            } catch (playError) {
+                                if (status) {
+                                    status.textContent = "Đã sẵn sàng lời bình. Bấm nút ▶ PHÁT LẠI để xem và nghe!";
+                                }
+                            }
+                        } else if ('speechSynthesis' in window) {
+                            soundEnabled = true;
+                            soundButton.setAttribute("aria-pressed", "true");
+                            soundButton.textContent = "🔇 Tắt lời bình (Trình duyệt)";
+                            if (status) {
+                                status.textContent = "ĐÃ BẬT LỜI BÌNH TIẾNG VIỆT (TRÌNH DUYỆT) · BẤM PHÁT LẠI";
+                            }
+                            speakCommentary(goalCommentaryText);
+                        } else {
+                            throw new Error("Trình duyệt không hỗ trợ phát âm thanh lời bình.");
+                        }
+                    } catch (error) {
+                        soundEnabled = false;
+                        soundButton.setAttribute("aria-pressed", "false");
+                        soundButton.textContent = "🔊 Bật lời bình tiếng Việt";
+                        if (status) {
+                            status.textContent = error.message || "Không tải được lời bình.";
+                        }
+                        console.error(error);
+                    } finally {
+                        soundButton.disabled = false;
+                    }
+                });
+            }
+
+            var merchandise = document.getElementById("merchandise-card");
+            var merchandiseKicker = document.getElementById("merchandise-kicker");
+            var merchandiseTitle = document.getElementById("merchandise-title");
+            var merchandiseMessage = document.getElementById("merchandise-message");
+            var updateMerchandise = function () {
+                if (!merchandise || !merchandiseKicker || !merchandiseTitle || !merchandiseMessage) {
+                    return;
+                }
+
+                var isRain = merchandise.dataset.weatherCondition === "rain";
+                var hasViewedHighlight = sessionStorage.getItem("slna-highlight-viewed") === "true";
+                merchandise.classList.toggle("highlight-recommended", hasViewedHighlight || isRain);
+
+                if (isRain) {
+                    merchandiseKicker.textContent = "COMBO GỢI Ý · KỊCH BẢN NGÀY MƯA";
+                    merchandiseTitle.textContent = "Combo Tiếp lửa ngày mưa";
+                    merchandiseMessage.textContent = "Vé khán đài B + áo mưa SLNA + đồ uống nóng · giảm 15% (mức giảm minh họa).";
+                } else if (hasViewedHighlight) {
+                    merchandiseKicker.textContent = "GỢI Ý SAU KHI XEM HIGHLIGHT";
+                    merchandiseTitle.textContent = "Áo đấu số 9 · Trọng Hoàng";
+                    merchandiseMessage.textContent = "Mặc áo thần tượng, cháy hết mình tại chảo lửa thành Vinh!";
+                } else {
+                    merchandiseKicker.textContent = "GỢI Ý TRƯỚC TRẬN";
+                    merchandiseTitle.textContent = "Sản phẩm SLNA dành cho ngày thi đấu";
+                    merchandiseMessage.textContent = "Xem highlight để nhận gợi ý áo đấu theo cầu thủ bạn yêu thích.";
+                }
+            };
+
+            var weatherToggle = document.getElementById("weather-preview-toggle");
+            if (weatherToggle && merchandise) {
+                weatherToggle.addEventListener("click", function () {
+                    var isRain = merchandise.dataset.weatherCondition !== "rain";
+                    merchandise.dataset.weatherCondition = isRain ? "rain" : "sunny";
+                    weatherToggle.setAttribute("aria-pressed", isRain.toString());
+                    weatherToggle.textContent = isRain ? "Trở về kịch bản trời nắng" : "Mô phỏng kịch bản trời mưa";
+                    updateMerchandise();
+                });
+            }
+
+            var ticketZoneButtons = document.querySelectorAll("[data-ticket-zone]");
+            var selectedZoneTitle = document.getElementById("ticket-zone-details-title");
+            var selectedZoneContent = document.getElementById("ticket-zone-details-content");
+            if (ticketZoneButtons.length && selectedZoneTitle && selectedZoneContent) {
+                var selectTicketZone = function (selectedButton) {
+                    var zoneName = selectedButton.dataset.ticketZone;
+                    ticketZoneButtons.forEach(function (button) {
+                        var isSelected = button.dataset.ticketZone === zoneName;
+                        button.setAttribute("aria-pressed", isSelected.toString());
+                        button.classList.toggle("is-selected", isSelected);
+                    });
+
+                    var totalSeats = Number(selectedButton.dataset.total);
+                    var soldSeats = Number(selectedButton.dataset.sold);
+                    var availableSeats = Number(selectedButton.dataset.available);
+                    var occupancy = Number(selectedButton.dataset.occupancy);
+                    var actualSeats = Number(selectedButton.dataset.actual || "0");
+                    var simulatedSeats = Number(selectedButton.dataset.simulated || "0");
+                    selectedZoneTitle.textContent = zoneName;
+                    selectedZoneContent.textContent =
+                        "Tổng ghế: " + totalSeats +
+                        " · Đã bán: " + soldSeats + " (thật: " + actualSeats + ", mô phỏng: " + simulatedSeats + ")" +
+                        " · Còn vé: " + availableSeats +
+                        " · Lấp đầy: " + occupancy + "%" +
+                        (selectedButton.dataset.demo === "true" && simulatedSeats === 0 ? " · Dữ liệu mẫu" : "");
+                };
+
+                ticketZoneButtons.forEach(function (button) {
+                    button.addEventListener("click", function () {
+                        selectTicketZone(button);
+                    });
+                });
+                selectTicketZone(ticketZoneButtons[0]);
+            }
+
+            window.applyDynamicPricing = function (zoneData) {
+                var zoneElements = document.querySelectorAll(
+                    ".zone-meter, .ticket-sales-item, [data-ticket-zone], [data-sales-zone]"
+                );
+
+                var getPercentForZone = function (element) {
+                    var zoneName = (
+                        element.dataset.ticketZone ||
+                        element.dataset.salesZone ||
+                        element.getAttribute("data-zone") ||
+                        (element.querySelector("h3, strong") ? element.querySelector("h3, strong").textContent : "") ||
+                        ""
+                    ).trim();
+
+                    if (zoneData) {
+                        if (Array.isArray(zoneData)) {
+                            var found = zoneData.find(function (item) {
+                                if (!item) return false;
+                                var itemKey = (item.name || item.zone || item.id || "").toString().trim();
+                                return itemKey && (
+                                    zoneName === itemKey ||
+                                    zoneName.indexOf(itemKey) !== -1 ||
+                                    itemKey.indexOf(zoneName) !== -1
+                                );
+                            });
+                            if (found && typeof (found.percent != null ? found.percent : found.occupancy) === "number") {
+                                return Number(found.percent != null ? found.percent : found.occupancy);
+                            }
+                        } else if (typeof zoneData === "object") {
+                            for (var key in zoneData) {
+                                if (Object.prototype.hasOwnProperty.call(zoneData, key)) {
+                                    if (
+                                        zoneName === key ||
+                                        zoneName.indexOf(key) !== -1 ||
+                                        key.indexOf(zoneName) !== -1
+                                    ) {
+                                        return Number(zoneData[key]);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (element.dataset.occupancy !== undefined) {
+                        return Number(element.dataset.occupancy);
+                    }
+                    if (element.dataset.percent !== undefined) {
+                        return Number(element.dataset.percent);
+                    }
+
+                    var barSpan = element.querySelector(".zone-track > span, .ticket-sales-progress > span, .progress-bar");
+                    if (barSpan && barSpan.style.width) {
+                        var parsed = parseFloat(barSpan.style.width);
+                        if (!isNaN(parsed)) return parsed;
+                    }
+
+                    return null;
+                };
+
+                zoneElements.forEach(function (element) {
+                    var progressBar = element.querySelector(
+                        ".zone-track, .ticket-sales-progress, .progress, .progress-bar"
+                    );
+                    if (!progressBar) return;
+
+                    var existingBadge = element.querySelector(".ai-pricing-badge");
+                    if (existingBadge) {
+                        existingBadge.remove();
+                    }
+
+                    var percent = getPercentForZone(element);
+                    if (percent === null || isNaN(percent)) return;
+
+                    var badgeHtml = "";
+                    if (percent > 80) {
+                        badgeHtml = '<div class="ai-pricing-badge ai-badge-high ai-badge-pulse" role="status">⚡ AI: Nhu cầu cao - Giá vé đang tăng 15%</div>';
+                    } else if (percent < 50) {
+                        badgeHtml = '<div class="ai-pricing-badge ai-badge-low" role="status">🎁 AI Gợi ý: Mua ngay để nhận combo nước uống</div>';
+                    }
+
+                    if (badgeHtml) {
+                        progressBar.insertAdjacentHTML("beforebegin", badgeHtml);
+                    }
+                });
+            };
+
+            window.applyDynamicPricing();
+
+            window.simulateLiveTicketSales = function () {
+                if (window.liveTicketSalesInterval) {
+                    clearInterval(window.liveTicketSalesInterval);
+                }
+
+                window.liveTicketSalesInterval = setInterval(function () {
+                    var zoneMeters = Array.from(document.querySelectorAll(".zone-meter"));
+                    if (!zoneMeters.length) return;
+
+                    var availableMeters = zoneMeters.filter(function (meter) {
+                        var avail = Number(meter.dataset.available || "0");
+                        var occ = Number(meter.dataset.occupancy || "0");
+                        return avail > 0 && occ < 100;
+                    });
+                    if (!availableMeters.length) return;
+
+                    // Phân nhóm ưu tiên các khu vực màu vàng/cam (A2, C6, D11 hoặc 50% <= lấp đầy < 80%)
+                    var priorityMeters = availableMeters.filter(function (meter) {
+                        var name = (meter.dataset.ticketZone || "").trim();
+                        var occ = Number(meter.dataset.occupancy || "0");
+                        return (occ >= 50 && occ < 80) || name === "A2" || name === "C6" || name === "D11";
+                    });
+
+                    // Chọn ngẫu nhiên 1 đến 2 khu vực
+                    var numToPick = Math.random() < 0.4 || availableMeters.length < 2 ? 1 : 2;
+                    var chosenMeters = [];
+
+                    for (var i = 0; i < numToPick; i++) {
+                        var pool = (Math.random() < 0.75 && priorityMeters.length > 0)
+                            ? priorityMeters
+                            : (availableMeters.length > 0 ? availableMeters : priorityMeters);
+                        if (!pool.length) break;
+
+                        var randomIndex = Math.floor(Math.random() * pool.length);
+                        var picked = pool.splice(randomIndex, 1)[0];
+
+                        var otherPool = (pool === priorityMeters) ? availableMeters : priorityMeters;
+                        var otherIdx = otherPool.indexOf(picked);
+                        if (otherIdx !== -1) otherPool.splice(otherIdx, 1);
+
+                        chosenMeters.push(picked);
+                    }
+
+                    // Tăng số ghế đã bán từ 1-3 vé và cập nhật trực tiếp
+                    chosenMeters.forEach(function (meter) {
+                        var zoneName = meter.dataset.ticketZone;
+                        var totalSeats = Number(meter.dataset.total || "1000");
+                        var currentSold = Number(meter.dataset.sold || "0");
+                        var actualSeats = Number(meter.dataset.actual || "0");
+                        var simulatedSeats = Number(meter.dataset.simulated || "0");
+
+                        var addedTickets = Math.floor(Math.random() * 3) + 1;
+                        var newSold = Math.min(totalSeats, currentSold + addedTickets);
+                        var newAvailable = Math.max(0, totalSeats - newSold);
+                        var newPercent = Math.min(100, Math.round((newSold / totalSeats) * 100));
+                        var newSimulated = simulatedSeats + addedTickets;
+
+                        // Cập nhật dataset
+                        meter.dataset.sold = newSold;
+                        meter.dataset.available = newAvailable;
+                        meter.dataset.occupancy = newPercent;
+                        meter.dataset.simulated = newSimulated;
+
+                        // Cập nhật màu sắc & sắc độ (--heat-hue)
+                        var newHeatClass = newPercent >= 80 ? "heat-critical" : newPercent >= 50 ? "heat-high" : "heat-low";
+                        var hue = 145 - Math.min(Math.max(newPercent, 0), 100) * 145 / 100;
+                        meter.style.setProperty("--heat-hue", hue);
+                        meter.classList.remove("heat-low", "heat-high", "heat-critical");
+                        meter.classList.add(newHeatClass);
+
+                        // Cập nhật thanh tiến trình (progress bar width)
+                        var track = meter.querySelector(".zone-track");
+                        var barSpan = track ? track.querySelector("span") : null;
+                        if (barSpan) {
+                            barSpan.style.width = newPercent + "%";
+                        }
+
+                        // Cập nhật con số % hiển thị
+                        var percentLabel = meter.querySelector(".d-flex span:last-child");
+                        if (percentLabel) {
+                            percentLabel.textContent = newPercent + "% đã lấp đầy";
+                        }
+
+                        // Cập nhật dòng chi tiết vé
+                        var smallLabel = meter.querySelector("small");
+                        if (smallLabel) {
+                            smallLabel.textContent = newSold + " / " + totalSeats + " ghế đã bán · còn " + newAvailable + " vé · thật " + actualSeats + (newSimulated > 0 ? " · mô phỏng " + newSimulated : "");
+                        }
+
+                        // Hiệu ứng lóe sáng trắng nhẹ trong 0.5s trên thanh tiến trình
+                        if (track) {
+                            track.classList.remove("flash-update");
+                            void track.offsetWidth;
+                            track.classList.add("flash-update");
+                            setTimeout(function () {
+                                track.classList.remove("flash-update");
+                            }, 500);
+                        }
+
+                        // Cập nhật màu sắc & thông số trên sơ đồ khán đài
+                        var mapZones = document.querySelectorAll('.stadium-zone[data-ticket-zone="' + zoneName + '"]');
+                        mapZones.forEach(function (mapZone) {
+                            mapZone.dataset.sold = newSold;
+                            mapZone.dataset.available = newAvailable;
+                            mapZone.dataset.occupancy = newPercent;
+                            mapZone.style.setProperty("--heat-hue", hue);
+                            mapZone.classList.remove("heat-low", "heat-high", "heat-critical");
+                            mapZone.classList.add(newHeatClass);
+
+                            var mapSmall = mapZone.querySelector("small");
+                            if (mapSmall) {
+                                mapSmall.textContent = newPercent + "% đã bán";
+                            }
+                            mapZone.setAttribute("aria-label", (mapZone.querySelector("span") ? mapZone.querySelector("span").textContent : zoneName) + ", " + newPercent + "% đã lấp đầy");
+                        });
+
+                        // Cập nhật khung chi tiết nếu khu vực này đang được chọn
+                        var selectedTitle = document.getElementById("ticket-zone-details-title");
+                        var selectedContent = document.getElementById("ticket-zone-details-content");
+                        if (selectedTitle && selectedTitle.textContent.trim() === zoneName && selectedContent) {
+                            selectedContent.textContent =
+                                "Tổng ghế: " + totalSeats +
+                                " · Đã bán: " + newSold + " (thật: " + actualSeats + ", mô phỏng: " + newSimulated + ")" +
+                                " · Còn vé: " + newAvailable +
+                                " · Lấp đầy: " + newPercent + "%" +
+                                (meter.dataset.demo === "true" && newSimulated === 0 ? " · Dữ liệu mẫu" : "");
+                        }
+                    });
+
+                    // Cập nhật lại các badge cảnh báo AI theo tỷ lệ % mới
+                    if (typeof window.applyDynamicPricing === "function") {
+                        window.applyDynamicPricing();
+                    }
+                }, 3000);
+
+                return window.liveTicketSalesInterval;
+            };
+
+            window.stopLiveTicketSales = function () {
+                if (window.liveTicketSalesInterval) {
+                    clearInterval(window.liveTicketSalesInterval);
+                    window.liveTicketSalesInterval = null;
+                }
+            };
+
+            // Tự động khởi chạy mô phỏng thời gian thực
+            window.simulateLiveTicketSales();
+
+            // Nút mở Cửa sổ 2 (Tool Giả Lập Mua Vé)
+            var btnOpenSim = document.getElementById("btn-open-simulator");
+            if (btnOpenSim) {
+                btnOpenSim.addEventListener("click", function () {
+                    window.open("/Home/Simulator", "SLNATicketSimulator", "width=580,height=720,top=100,left=100");
+                });
+            }
+
+            // Kênh truyền Real-time đồng bộ giữa 2 cửa sổ (BroadcastChannel + localStorage)
+            var rushChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("slna_realtime_ticket_rush") : null;
+
+            var handleRushEvent = function (data) {
+                if (!data || !data.type) return;
+
+                var zoneKey = data.zone || "B8-B9-B10";
+                var meter = document.querySelector('.zone-meter[data-ticket-zone="' + zoneKey + '"]') ||
+                            document.querySelector('.zone-meter[data-ticket-zone*="B"]');
+                var mapZones = document.querySelectorAll('.stadium-zone[data-ticket-zone="' + zoneKey + '"], .stadium-zone-b');
+                var gates = document.querySelectorAll('.gate-b8, .gate-b10');
+                var alertContainer = document.getElementById("rush-alert-container");
+
+                if (data.type === "START_RUSH") {
+                    window.stopLiveTicketSales();
+
+                    if (meter) {
+                        meter.classList.add("heat-surge-active", "heat-critical");
+                    }
+                    mapZones.forEach(function (mz) {
+                        mz.classList.add("heat-surge-active", "heat-critical");
+                    });
+                    gates.forEach(function (g) {
+                        g.classList.add("heat-surge-gate");
+                    });
+
+                    if (alertContainer) {
+                        alertContainer.innerHTML =
+                            '<div class="rush-alert-banner">' +
+                                '<span style="font-size: 1.4rem;">🔥</span>' +
+                                '<div>' +
+                                    '<strong>CƠN SỐT VÉ: ' + (data.buyerCount || 100) + ' KHÁCH ĐANG MUA KHÁN ĐÀI B CÙNG LÚC!</strong><br />' +
+                                    '<small>Sơ đồ nhiệt tự động rực đỏ và lan tỏa sóng nhiệt. Thuật toán AI Dynamic Pricing đang tự động tăng giá theo sức nóng khán đài.</small>' +
+                                '</div>' +
+                            '</div>';
+                    }
+
+                    var steps = 10;
+                    var currentStep = 0;
+                    var baseSold = meter ? Number(meter.dataset.sold || "1900") : 1900;
+                    var totalSeats = meter ? Number(meter.dataset.total || "2500") : 2500;
+                    var targetSold = Math.min(totalSeats, baseSold + (data.buyerCount || 100) * 5.5);
+                    var basePrice = data.basePrice || 70000;
+                    var peakPrice = data.peakPrice || 105000;
+
+                    if (window.rushInterval) clearInterval(window.rushInterval);
+                    window.rushInterval = setInterval(function () {
+                        currentStep++;
+                        var progress = currentStep / steps;
+                        var curSold = Math.round(baseSold + (targetSold - baseSold) * progress);
+                        var curAvail = Math.max(0, totalSeats - curSold);
+                        var curPercent = Math.min(98, Math.round((curSold / totalSeats) * 100));
+                        var curPrice = Math.round(basePrice + (peakPrice - basePrice) * progress);
+                        var priceIncrease = Math.round(((curPrice - basePrice) / basePrice) * 100);
+
+                        if (meter) {
+                            meter.dataset.sold = curSold;
+                            meter.dataset.available = curAvail;
+                            meter.dataset.occupancy = curPercent;
+
+                            var track = meter.querySelector(".zone-track");
+                            var bar = track ? track.querySelector("span") : null;
+                            if (bar) bar.style.width = curPercent + "%";
+                            if (track) {
+                                track.classList.remove("flash-update");
+                                void track.offsetWidth;
+                                track.classList.add("flash-update");
+                            }
+
+                            var occLabel = meter.querySelector(".zone-occupancy-badge, .d-flex span:last-child");
+                            if (occLabel) occLabel.textContent = curPercent + "% đã lấp đầy";
+
+                            var priceDisplay = meter.querySelector(".zone-price-display");
+                            if (priceDisplay) {
+                                priceDisplay.textContent = curPrice.toLocaleString("vi-VN") + " đ (+" + priceIncrease + "%)";
+                                priceDisplay.classList.add("price-surging");
+                            }
+
+                            var detailLabel = meter.querySelector(".zone-detail-summary, small");
+                            if (detailLabel) {
+                                detailLabel.textContent = curSold + " / " + totalSeats + " ghế đã bán · còn " + curAvail + " vé · Nhu cầu cực đại!";
+                            }
+                        }
+
+                        mapZones.forEach(function (mz) {
+                            mz.dataset.sold = curSold;
+                            mz.dataset.available = curAvail;
+                            mz.dataset.occupancy = curPercent;
+                            mz.style.setProperty("--heat-hue", "0");
+                            var small = mz.querySelector("small");
+                            if (small) small.textContent = curPercent + "% đã bán";
+                        });
+
+                        if (typeof window.applyDynamicPricing === "function") {
+                            window.applyDynamicPricing();
+                        }
+
+                        if (currentStep >= steps) {
+                            clearInterval(window.rushInterval);
+                        }
+                    }, 300);
+                } else if (data.type === "RESET_RUSH") {
+                    if (window.rushInterval) clearInterval(window.rushInterval);
+
+                    if (meter) {
+                        meter.classList.remove("heat-surge-active", "heat-critical");
+                        meter.classList.add("heat-high");
+                        meter.dataset.sold = "1900";
+                        meter.dataset.available = "600";
+                        meter.dataset.occupancy = "76";
+                        meter.style.setProperty("--heat-hue", "35");
+
+                        var track = meter.querySelector(".zone-track");
+                        var bar = track ? track.querySelector("span") : null;
+                        if (bar) bar.style.width = "76%";
+
+                        var occLabel = meter.querySelector(".zone-occupancy-badge, .d-flex span:last-child");
+                        if (occLabel) occLabel.textContent = "76% đã lấp đầy";
+
+                        var priceDisplay = meter.querySelector(".zone-price-display");
+                        if (priceDisplay) {
+                            priceDisplay.textContent = "70.000 đ";
+                            priceDisplay.classList.remove("price-surging");
+                        }
+
+                        var detailLabel = meter.querySelector(".zone-detail-summary, small");
+                        if (detailLabel) {
+                            detailLabel.textContent = "1900 / 2500 ghế đã bán · còn 600 vé";
+                        }
+                    }
+
+                    mapZones.forEach(function (mz) {
+                        mz.classList.remove("heat-surge-active", "heat-critical");
+                        mz.classList.add("heat-high");
+                        mz.dataset.sold = "1900";
+                        mz.dataset.available = "600";
+                        mz.dataset.occupancy = "76";
+                        mz.style.setProperty("--heat-hue", "35");
+                        var small = mz.querySelector("small");
+                        if (small) small.textContent = "76% đã bán";
+                    });
+
+                    gates.forEach(function (g) {
+                        g.classList.remove("heat-surge-gate");
+                    });
+
+                    if (alertContainer) {
+                        alertContainer.innerHTML = "";
+                    }
+
+                    if (typeof window.applyDynamicPricing === "function") {
+                        window.applyDynamicPricing();
+                    }
+
+                    window.simulateLiveTicketSales();
+                }
+            };
+
+            if (rushChannel) {
+                rushChannel.onmessage = function (event) {
+                    handleRushEvent(event.data);
+                };
+            }
+
+            window.addEventListener("storage", function (e) {
+                if (e.key === "slna_rush_event" && e.newValue) {
+                    try {
+                        var parsed = JSON.parse(e.newValue);
+                        handleRushEvent(parsed);
+                    } catch (err) {}
+                }
+            });
+
+            if (replayButton && board && ball && caption && status) {
+                replayButton.addEventListener("click", async function () {
+                    replayButton.disabled = true;
+                    status.textContent = "ĐANG TẢI KỊCH BẢN...";
+                    try {
+                        var highlightData = document.getElementById("highlight-data");
+                        if (!highlightData) {
+                            throw new Error("Không tìm thấy dữ liệu highlight.");
+                        }
+                        var highlight = JSON.parse(highlightData.textContent);
+                        var score = document.getElementById("highlight-score");
+                        var players = board.querySelectorAll(".pitch-player");
+                        var playerLabels = board.querySelectorAll(".pitch-player-label");
+                        board.classList.remove("is-playing");
+                        board.style.removeProperty("--ball-x");
+                        board.style.removeProperty("--ball-y");
+                        players.forEach(function (player) {
+                            player.style.removeProperty("left");
+                            player.style.removeProperty("top");
+                        });
+                        playerLabels.forEach(function (label) {
+                            label.style.removeProperty("left");
+                            label.style.removeProperty("top");
+                        });
+                        void ball.offsetWidth;
+                        status.textContent = "TRỌNG HOÀNG ĐANG LÊN BÓNG...";
+                        caption.textContent = "Pha bóng đang được triển khai.";
+                        if (score) {
+                            score.textContent = "SLNA 0 – 0 ĐỐI THỦ";
+                        }
+
+                        var isGoalEvent = false;
+                        for (var eventIndex = 0; eventIndex < highlight.events.length; eventIndex++) {
+                            var event = highlight.events[eventIndex];
+                            isGoalEvent = eventIndex === highlight.events.length - 1;
+                            await new Promise(function (resolve) {
+                                window.setTimeout(resolve, event.delayMs);
+                            });
+                            board.classList.add("is-playing");
+                            if (event.players) {
+                                event.players.forEach(function (position) {
+                                    var player = Array.from(players).find(function (item) {
+                                        return item.dataset.playerId === position.id;
+                                    });
+                                    if (!player || !Number.isFinite(position.x) || !Number.isFinite(position.y)) {
+                                        throw new Error("Tọa độ cầu thủ trong kịch bản không hợp lệ: " + position.id);
+                                    }
+                                    player.style.left = position.x + "%";
+                                    player.style.top = position.y + "%";
+                                    var label = Array.from(playerLabels).find(function (item) {
+                                        return item.dataset.playerLabelFor === position.id;
+                                    });
+                                    if (label) {
+                                        label.style.left = position.x + "%";
+                                        label.style.top = position.y + "%";
+                                    }
+                                });
+                            }
+                            board.style.setProperty("--ball-x", event.x + "%");
+                            board.style.setProperty("--ball-y", event.y + "%");
+                            caption.textContent = event.commentary;
+
+                            await new Promise(function (resolve) {
+                                var timeout = window.setTimeout(finish, 2000);
+                                function finish() {
+                                    window.clearTimeout(timeout);
+                                    ball.removeEventListener("transitionend", onTransitionEnd);
+                                    resolve();
+                                }
+                                function onTransitionEnd(transitionEvent) {
+                                    if (transitionEvent.target === ball && transitionEvent.propertyName === "left") {
+                                        finish();
+                                    }
+                                }
+                                ball.addEventListener("transitionend", onTransitionEnd);
+                            });
+
+                            status.textContent = isGoalEvent
+                                ? event.minute + "' · " + event.player + " · GOOOL! BÓNG NẰM TRONG LƯỚI!"
+                                : event.minute + "' · " + event.player + " · CHUYỂN BÓNG THÀNH CÔNG";
+                            if (score) {
+                                score.textContent = isGoalEvent ? highlight.match : "SLNA 0 – 0 ĐỐI THỦ";
+                            }
+
+                            if (soundEnabled && isGoalEvent) {
+                                if (commentaryAudio && commentaryAudio.src) {
+                                    commentaryAudio.pause();
+                                    commentaryAudio.currentTime = 0;
+                                    commentaryAudio.play().catch(function (playError) {
+                                        console.warn("Audio element play error, using speech synthesis fallback:", playError);
+                                        speakCommentary(goalCommentaryText);
+                                    });
+                                } else {
+                                    speakCommentary(goalCommentaryText);
+                                }
+                            }
+                        }
+
+                        sessionStorage.setItem("slna-highlight-viewed", "true");
+                        updateMerchandise();
+                    } catch (error) {
+                        status.textContent = "Chưa thể phát lại highlight.";
+                        console.error(error);
+                    } finally {
+                        replayButton.disabled = false;
+                    }
+                });
+            }
+
+            var mascotToggle = document.getElementById("mascot-toggle");
+            var mascotMessage = document.getElementById("mascot-message");
+            if (mascotToggle && mascotMessage) {
+                mascotToggle.addEventListener("click", function () {
+                    var isExpanded = mascotToggle.getAttribute("aria-expanded") === "true";
+                    mascotToggle.setAttribute("aria-expanded", (!isExpanded).toString());
+                    mascotMessage.hidden = isExpanded;
+                });
+            }
+
+            if (sessionStorage.getItem("slna-highlight-viewed") === "true") {
+                updateMerchandise();
+            }
+        });
+    </script>
+}

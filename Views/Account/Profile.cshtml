@@ -1,0 +1,136 @@
+@model DoAnSLNA.ViewModels.UserProfileViewModel
+@{
+    ViewData["Title"] = "Hồ Sơ Cá Nhân - SLNA FC";
+}
+
+<div class="account-auth-wrapper py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7 col-md-10">
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show slna-alert shadow-sm mb-4" role="alert">
+                        <i class="icon-check-circle mr-2"></i>
+                        <span>@TempData["SuccessMessage"]</span>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                }
+
+                <div class="auth-card shadow-lg">
+                    <!-- Header -->
+                    <div class="auth-header text-center">
+                        <div class="auth-logo-badge mb-3">
+                            <div class="profile-avatar-circle">
+                                <i class="icon-user"></i>
+                            </div>
+                        </div>
+                        <h2 class="auth-title">@Model.FullName</h2>
+                        <p class="auth-subtitle text-slna-yellow font-weight-bold">
+                            <i class="icon-shield mr-1"></i> Thành Viên Sông Lam Nghệ An (@Model.Role)
+                        </p>
+                    </div>
+
+                    <!-- Profile Details -->
+                    <div class="auth-body">
+                        <div class="row g-3">
+                            <div class="col-sm-6 mb-3">
+                                <div class="profile-info-box">
+                                    <span class="info-label"><i class="icon-user mr-1 text-slna-yellow"></i> Tên tài khoản</span>
+                                    <span class="info-value">@Model.Username</span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6 mb-3">
+                                <div class="profile-info-box">
+                                    <span class="info-label"><i class="icon-envelope mr-1 text-slna-yellow"></i> Email</span>
+                                    <span class="info-value">@Model.Email</span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6 mb-3">
+                                <div class="profile-info-box">
+                                    <span class="info-label"><i class="icon-phone mr-1 text-slna-yellow"></i> Số điện thoại</span>
+                                    <span class="info-value">@(string.IsNullOrEmpty(Model.PhoneNumber) ? "Chưa cập nhật" : Model.PhoneNumber)</span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6 mb-3">
+                                <div class="profile-info-box">
+                                    <span class="info-label"><i class="icon-calendar mr-1 text-slna-yellow"></i> Ngày tham gia</span>
+                                    <span class="info-value">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 mb-3">
+                                <div class="profile-info-box">
+                                    <span class="info-label"><i class="icon-clock-o mr-1 text-slna-yellow"></i> Đăng nhập lần gần nhất</span>
+                                    <span class="info-value">@(Model.LastLoginAt.HasValue ? Model.LastLoginAt.Value.ToString("dd/MM/yyyy HH:mm") : "Lần đầu đăng nhập")</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3 border-top">
+                            <a asp-controller="Tickets" asp-action="Index" class="btn btn-slna-primary mb-2">
+                                <i class="icon-ticket mr-1"></i> Đặt Vé Trận Đấu
+                            </a>
+
+                            <div class="d-flex mb-2">
+                                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-light mr-2">
+                                    <i class="icon-home mr-1"></i> Trang Chủ
+                                </a>
+                                <form asp-action="Logout" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="icon-sign-out mr-1"></i> Đăng Xuất
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-avatar-circle {
+        width: 70px;
+        height: 70px;
+        background: #FDB813;
+        color: #07172c;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+    }
+
+    .profile-info-box {
+        background: rgba(2, 6, 23, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 14px 18px;
+    }
+
+    .info-label {
+        display: block;
+        color: #94a3b8;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 600;
+        word-break: break-all;
+    }
+</style>

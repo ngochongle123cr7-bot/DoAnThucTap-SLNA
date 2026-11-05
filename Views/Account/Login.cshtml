@@ -1,0 +1,386 @@
+@model DoAnSLNA.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Đăng Nhập - SLNA FC";
+}
+
+<div class="account-auth-wrapper py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-8 col-sm-11">
+                
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show slna-alert shadow-sm mb-4" role="alert">
+                        <i class="icon-check-circle mr-2"></i>
+                        <span>@TempData["SuccessMessage"]</span>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                }
+
+                <!-- Auth Card -->
+                <div class="auth-card shadow-lg">
+                    <!-- Card Header -->
+                    <div class="auth-header text-center">
+                        <div class="auth-logo-badge mb-3">
+                            <img src="~/images/LogoSLNA.png" alt="SLNA FC" class="auth-logo-img">
+                        </div>
+                        <h2 class="auth-title">ĐĂNG NHẬP</h2>
+                        <p class="auth-subtitle">Cổng thông tin Cổ động viên & Thành viên Sông Lam Nghệ An</p>
+
+                        <!-- Switch Tabs -->
+                        <div class="auth-nav-tabs mt-4">
+                            <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" class="auth-tab-btn active">
+                                <i class="icon-lock mr-1"></i> Đăng Nhập
+                            </a>
+                            <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl" class="auth-tab-btn">
+                                <i class="icon-user-plus mr-1"></i> Đăng Ký
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="auth-body">
+                        <form asp-action="Login" method="post" id="loginForm" novalidate>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" asp-for="ReturnUrl" />
+
+                            <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-alert mb-3" role="alert"></div>
+
+                            <!-- Username or Email Field -->
+                            <div class="form-group mb-3">
+                                <label asp-for="UsernameOrEmail" class="form-label font-weight-bold">Tên đăng nhập hoặc Email</label>
+                                <div class="input-group-custom">
+                                    <span class="input-icon"><i class="icon-user"></i></span>
+                                    <input asp-for="UsernameOrEmail" class="form-control auth-input" placeholder="Nhập username hoặc địa chỉ email" autofocus />
+                                </div>
+                                <span asp-validation-for="UsernameOrEmail" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <!-- Password Field -->
+                            <div class="form-group mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <label asp-for="Password" class="form-label font-weight-bold">Mật khẩu</label>
+                                    <a href="javascript:void(0)" onclick="alert('Vui lòng liên hệ ban quản trị hoặc hotline SLNA để lấy lại mật khẩu.')" class="forgot-link small">Quên mật khẩu?</a>
+                                </div>
+                                <div class="input-group-custom position-relative">
+                                    <span class="input-icon"><i class="icon-lock"></i></span>
+                                    <input asp-for="Password" type="password" id="loginPassword" class="form-control auth-input pr-5" placeholder="Nhập mật khẩu của bạn" />
+                                    <button type="button" class="btn-toggle-eye" onclick="togglePasswordVisibility('loginPassword', this)" title="Ẩn/Hiện mật khẩu">
+                                        <i class="icon-eye"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <!-- Remember Me Checkbox -->
+                            <div class="form-group mb-4 d-flex align-items-center justify-content-between">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" asp-for="RememberMe" class="custom-control-input" id="rememberMeCheck">
+                                    <label class="custom-control-label" for="rememberMeCheck">Ghi nhớ đăng nhập</label>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="form-group mb-4">
+                                <button type="submit" class="btn btn-slna-primary btn-block btn-lg font-weight-bold text-uppercase shadow">
+                                    <i class="icon-sign-in mr-2"></i> Đăng Nhập
+                                </button>
+                            </div>
+
+                            <!-- Register Redirect Callout -->
+                            <div class="text-center auth-footer-text pt-3 border-top">
+                                <span>Bạn chưa có tài khoản? </span>
+                                <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl" class="font-weight-bold text-slna-yellow">
+                                    Đăng ký thành viên ngay <i class="icon-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Back to Home -->
+                <div class="text-center mt-4">
+                    <a asp-controller="Home" asp-action="Index" class="text-light-muted">
+                        <i class="icon-chevron-left mr-1"></i> Trở về Trang chủ SLNA FC
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* SLNA Authentication Styling */
+    .account-auth-wrapper {
+        min-height: calc(100vh - 120px);
+        background: radial-gradient(circle at 10% 20%, #07172c 0%, #030a14 90%);
+        display: flex;
+        align-items: center;
+        padding-top: 100px;
+        padding-bottom: 60px;
+        position: relative;
+    }
+
+    .account-auth-wrapper::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: url('/images/bg_3.jpg') center/cover no-repeat;
+        opacity: 0.12;
+        pointer-events: none;
+    }
+
+    .auth-card {
+        position: relative;
+        z-index: 2;
+        background: rgba(15, 23, 42, 0.88);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(253, 184, 19, 0.25);
+        border-radius: 18px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .auth-card:hover {
+        border-color: rgba(253, 184, 19, 0.45);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 25px rgba(253, 184, 19, 0.15) !important;
+    }
+
+    .auth-header {
+        padding: 35px 30px 20px 30px;
+        background: linear-gradient(180deg, rgba(253, 184, 19, 0.08) 0%, rgba(15, 23, 42, 0) 100%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .auth-logo-badge {
+        display: inline-block;
+        padding: 8px;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 50%;
+        border: 2px solid rgba(253, 184, 19, 0.4);
+        box-shadow: 0 0 20px rgba(253, 184, 19, 0.25);
+    }
+
+    .auth-logo-img {
+        height: 65px;
+        width: auto;
+        display: block;
+    }
+
+    .auth-title {
+        color: #FDB813;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        margin-bottom: 6px;
+        font-size: 1.6rem;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .auth-subtitle {
+        color: #94a3b8;
+        font-size: 0.88rem;
+        margin-bottom: 0;
+    }
+
+    .auth-nav-tabs {
+        display: flex;
+        background: rgba(2, 6, 23, 0.6);
+        border-radius: 30px;
+        padding: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .auth-tab-btn {
+        flex: 1;
+        text-align: center;
+        padding: 8px 16px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #94a3b8;
+        border-radius: 25px;
+        text-decoration: none;
+        transition: all 0.25s ease;
+    }
+
+    .auth-tab-btn:hover {
+        color: #ffffff;
+        text-decoration: none;
+    }
+
+    .auth-tab-btn.active {
+        background: #FDB813;
+        color: #07172c !important;
+        box-shadow: 0 4px 12px rgba(253, 184, 19, 0.35);
+    }
+
+    .auth-body {
+        padding: 30px 32px 35px 32px;
+    }
+
+    .form-label {
+        color: #e2e8f0;
+        font-size: 0.88rem;
+        margin-bottom: 6px;
+    }
+
+    .input-group-custom {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-group-custom .input-icon {
+        position: absolute;
+        left: 14px;
+        color: #FDB813;
+        font-size: 1.1rem;
+        z-index: 4;
+        pointer-events: none;
+    }
+
+    .auth-input {
+        background: rgba(2, 6, 23, 0.55) !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        border-radius: 10px !important;
+        color: #ffffff !important;
+        padding-left: 44px !important;
+        height: 48px;
+        font-size: 0.95rem;
+        transition: all 0.25s ease;
+    }
+
+    .auth-input:focus {
+        border-color: #FDB813 !important;
+        box-shadow: 0 0 0 3px rgba(253, 184, 19, 0.25) !important;
+        background: rgba(2, 6, 23, 0.8) !important;
+    }
+
+    .auth-input::placeholder {
+        color: #64748b;
+        font-size: 0.88rem;
+    }
+
+    .btn-toggle-eye {
+        position: absolute;
+        right: 12px;
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        font-size: 1.1rem;
+        cursor: pointer;
+        z-index: 5;
+        padding: 4px 8px;
+        outline: none;
+        transition: color 0.2s;
+    }
+
+    .btn-toggle-eye:hover {
+        color: #FDB813;
+    }
+
+    .btn-slna-primary {
+        background: linear-gradient(135deg, #FDB813 0%, #e5a408 100%);
+        border: none;
+        color: #07172c;
+        border-radius: 10px;
+        padding: 12px 20px;
+        font-size: 1rem;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-slna-primary:hover {
+        background: linear-gradient(135deg, #ffd043 0%, #FDB813 100%);
+        color: #000000;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(253, 184, 19, 0.4) !important;
+    }
+
+    .custom-control-label {
+        color: #cbd5e1;
+        font-size: 0.88rem;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .custom-control-input:checked ~ .custom-control-label::before {
+        background-color: #FDB813;
+        border-color: #FDB813;
+    }
+
+    .forgot-link {
+        color: #94a3b8;
+        transition: color 0.2s;
+        text-decoration: none;
+    }
+
+    .forgot-link:hover {
+        color: #FDB813;
+        text-decoration: underline;
+    }
+
+    .text-slna-yellow {
+        color: #FDB813 !important;
+        transition: color 0.2s;
+    }
+
+    .text-slna-yellow:hover {
+        color: #ffe066 !important;
+        text-decoration: underline;
+    }
+
+    .auth-footer-text {
+        color: #94a3b8;
+        font-size: 0.9rem;
+    }
+
+    .text-light-muted {
+        color: #94a3b8;
+        font-size: 0.88rem;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .text-light-muted:hover {
+        color: #ffffff;
+        text-decoration: underline;
+    }
+
+    .validation-summary-alert {
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 0.88rem;
+    }
+
+    .validation-summary-alert ul {
+        margin-bottom: 0;
+        padding-left: 20px;
+    }
+
+    .slna-alert {
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.4);
+        color: #34d399;
+        border-radius: 10px;
+    }
+</style>
+
+<script>
+    function togglePasswordVisibility(inputId, btn) {
+        var input = document.getElementById(inputId);
+        var icon = btn.querySelector('i');
+        if (input.type === "password") {
+            input.type = "text";
+            icon.className = "icon-eye-slash";
+        } else {
+            input.type = "password";
+            icon.className = "icon-eye";
+        }
+    }
+</script>

@@ -1,0 +1,74 @@
+@model AdminUsersViewModel
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+}
+
+<h1 class="admin-page-title">Quản lý tài khoản</h1>
+<p class="admin-page-subtitle">Tạo, cập nhật vai trò, trạng thái và đặt lại mật khẩu người dùng.</p>
+
+<section class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Thêm tài khoản</h2>
+        <form asp-action="SaveUser" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <div class="form-row">
+                <div class="form-group col-md-4"><label>Họ tên</label><input asp-for="NewUser.FullName" name="FullName" class="form-control" /></div>
+                <div class="form-group col-md-4"><label>Tên đăng nhập</label><input asp-for="NewUser.Username" name="Username" class="form-control" /></div>
+                <div class="form-group col-md-4"><label>Email</label><input asp-for="NewUser.Email" name="Email" class="form-control" /></div>
+                <div class="form-group col-md-4"><label>Số điện thoại</label><input asp-for="NewUser.PhoneNumber" name="PhoneNumber" class="form-control" /></div>
+                <div class="form-group col-md-4"><label>Mật khẩu (ít nhất 8 ký tự)</label><input name="Password" type="password" class="form-control" autocomplete="new-password" /></div>
+                <div class="form-group col-md-2"><label>Vai trò</label><select name="Role" class="form-control"><option>User</option><option>Admin</option></select></div>
+                <div class="form-group col-md-2 d-flex align-items-end"><label class="mb-2"><input type="checkbox" name="IsActive" value="true" checked /> Đang hoạt động</label><input type="hidden" name="IsActive" value="false" /></div>
+            </div>
+            <button class="btn btn-primary" type="submit">Tạo tài khoản</button>
+        </form>
+    </div>
+</section>
+
+<section class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Danh sách tài khoản (@Model.Users.Count)</h2>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead><tr><th>Tài khoản</th><th>Thông tin</th><th>Vai trò / trạng thái</th><th>Mật khẩu mới</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td colspan="5">
+                            <form asp-action="SaveUser" method="post" class="admin-inline-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="UserId" value="@user.UserId" />
+                                <div class="admin-form-grid">
+                                    <div><label>Họ tên</label><input name="FullName" value="@user.FullName" class="form-control" required maxlength="100" /></div>
+                                    <div><label>Tên đăng nhập</label><input name="Username" value="@user.Username" class="form-control" required minlength="3" maxlength="50" /></div>
+                                    <div><label>Email</label><input name="Email" value="@user.Email" type="email" class="form-control" required maxlength="150" /></div>
+                                    <div><label>Điện thoại</label><input name="PhoneNumber" value="@user.PhoneNumber" class="form-control" maxlength="20" /></div>
+                                    <div><label>Vai trò</label><select name="Role" class="form-control"><option value="User" selected="@(user.Role != "Admin")">User</option><option value="Admin" selected="@(user.Role == "Admin")">Admin</option></select></div>
+                                    <div><label>Mật khẩu mới</label><input name="Password" type="password" class="form-control" minlength="8" autocomplete="new-password" placeholder="Để trống để giữ nguyên" /></div>
+                                    <div class="admin-check"><label><input type="checkbox" name="IsActive" value="true" checked="@user.IsActive" /> Đang hoạt động</label><input type="hidden" name="IsActive" value="false" /></div>
+                                    <div class="admin-row-actions"><button type="submit" class="btn btn-sm btn-primary">Lưu</button></div>
+                                </div>
+                            </form>
+                            <form asp-action="DeleteUser" method="post" class="mt-2" onsubmit="return confirm('Xóa tài khoản @user.Username?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@user.UserId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa tài khoản</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+<style>
+    .admin-inline-form { min-width: 900px; }
+    .admin-form-grid { display: grid; grid-template-columns: 1.1fr 1fr 1.3fr 1fr .75fr 1.1fr .9fr auto auto; gap: 10px; align-items: end; }
+    .admin-form-grid label { display: block; color: #68788e; font-size: .75rem; margin-bottom: 4px; }
+    .admin-form-grid .form-control { height: 36px; padding: 5px 8px; font-size: .85rem; }
+    .admin-check { padding-bottom: 8px; white-space: nowrap; }
+    .admin-row-actions { padding-bottom: 2px; }
+</style>
