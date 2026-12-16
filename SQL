@@ -1,0 +1,415 @@
+USE [SLNA_FC_DB]
+GO
+/****** Object:  Table [dbo].[Banners]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Banners](
+	[BannerId] [int] IDENTITY(1,1) NOT NULL,
+	[Title] [nvarchar](200) NULL,
+	[ImageUrl] [varchar](255) NOT NULL,
+	[TargetUrl] [varchar](255) NULL,
+	[DisplayOrder] [int] NULL,
+	[Position] [varchar](50) NULL,
+	[IsActive] [bit] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[BannerId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Blogs]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Blogs](
+	[BlogId] [int] IDENTITY(1,1) NOT NULL,
+	[Title] [nvarchar](255) NOT NULL,
+	[Slug] [varchar](255) NOT NULL,
+	[Summary] [nvarchar](500) NULL,
+	[Content] [nvarchar](max) NOT NULL,
+	[ThumbnailUrl] [varchar](255) NULL,
+	[PublishDate] [datetime] NULL,
+	[CategoryId] [int] NOT NULL,
+	[Author] [nvarchar](100) NULL,
+	[IsViews] [int] NULL,
+	[IsPublished] [bit] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[BlogId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Bookings]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Bookings](
+	[BookingId] [int] IDENTITY(1,1) NOT NULL,
+	[CustomerName] [nvarchar](100) NOT NULL,
+	[CustomerPhone] [varchar](20) NOT NULL,
+	[CustomerEmail] [varchar](100) NULL,
+	[BookingDate] [datetime] NULL,
+	[TotalAmount] [decimal](18, 2) NOT NULL,
+	[PaymentStatus] [nvarchar](50) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[BookingId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Categories]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Categories](
+	[CategoryId] [int] IDENTITY(1,1) NOT NULL,
+	[CategoryName] [nvarchar](100) NOT NULL,
+	[Slug] [varchar](100) NOT NULL,
+	[DisplayOrder] [int] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[CategoryId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Contacts]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Contacts](
+	[ContactId] [int] IDENTITY(1,1) NOT NULL,
+	[CustomerName] [nvarchar](100) NOT NULL,
+	[Email] [varchar](100) NOT NULL,
+	[Phone] [varchar](20) NULL,
+	[Subject] [nvarchar](200) NULL,
+	[Message] [nvarchar](max) NOT NULL,
+	[CreatedAt] [datetime] NULL,
+	[IsRead] [bit] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ContactId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Matches]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Matches](
+	[MatchId] [int] IDENTITY(1,1) NOT NULL,
+	[OpponentTeam] [nvarchar](100) NOT NULL,
+	[MatchDate] [datetime] NOT NULL,
+	[Stadium] [nvarchar](100) NOT NULL,
+	[Competition] [nvarchar](100) NULL,
+	[Status] [nvarchar](50) NULL,
+	[Score] [nvarchar](20) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[MatchId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Menus]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Menus](
+	[MenuId] [int] IDENTITY(1,1) NOT NULL,
+	[Title] [nvarchar](100) NOT NULL,
+	[Url] [varchar](255) NOT NULL,
+	[ParentId] [int] NULL,
+	[DisplayOrder] [int] NULL,
+	[Position] [varchar](50) NULL,
+	[IsActive] [bit] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[MenuId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[OrderDetails]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[OrderDetails](
+	[OrderId] [int] NOT NULL,
+	[ProductId] [int] NOT NULL,
+	[Quantity] [int] NOT NULL,
+	[UnitPrice] [decimal](18, 2) NOT NULL,
+	[SizeSelected] [varchar](20) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[OrderId] ASC,
+	[ProductId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Players]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Players](
+	[PlayerId] [int] IDENTITY(1,1) NOT NULL,
+	[FullName] [nvarchar](100) NOT NULL,
+	[Position] [nvarchar](50) NOT NULL,
+	[JerseyNumber] [int] NOT NULL,
+	[DateOfBirth] [date] NULL,
+	[Biography] [nvarchar](max) NULL,
+	[ImageUrl] [varchar](255) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[PlayerId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PlayerStats]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PlayerStats](
+	[StatId] [int] IDENTITY(1,1) NOT NULL,
+	[PlayerId] [int] NOT NULL,
+	[Season] [varchar](20) NOT NULL,
+	[Goals] [int] NULL,
+	[Assists] [int] NULL,
+	[Appearances] [int] NULL,
+	[YellowCards] [int] NULL,
+	[RedCards] [int] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[StatId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ProductOrders]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ProductOrders](
+	[OrderId] [int] IDENTITY(1,1) NOT NULL,
+	[CustomerName] [nvarchar](100) NOT NULL,
+	[CustomerPhone] [varchar](20) NOT NULL,
+	[CustomerEmail] [varchar](100) NULL,
+	[ShippingAddress] [nvarchar](500) NOT NULL,
+	[OrderNote] [nvarchar](500) NULL,
+	[OrderDate] [datetime] NULL,
+	[TotalAmount] [decimal](18, 2) NOT NULL,
+	[OrderStatus] [nvarchar](50) NULL,
+	[PaymentStatus] [nvarchar](50) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[OrderId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Products]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Products](
+	[ProductId] [int] IDENTITY(1,1) NOT NULL,
+	[ProductName] [nvarchar](200) NOT NULL,
+	[Description] [nvarchar](max) NULL,
+	[Price] [decimal](18, 2) NOT NULL,
+	[StockQuantity] [int] NULL,
+	[ImageUrl] [varchar](255) NULL,
+	[Category] [nvarchar](100) NULL,
+	[IsActive] [bit] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ProductId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Sponsors]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Sponsors](
+	[SponsorId] [int] IDENTITY(1,1) NOT NULL,
+	[SponsorName] [nvarchar](200) NOT NULL,
+	[LogoUrl] [varchar](255) NOT NULL,
+	[WebsiteUrl] [varchar](255) NULL,
+	[SponsorType] [varchar](50) NULL,
+	[DisplayOrder] [int] NULL,
+	[IsActive] [bit] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[SponsorId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Ticket_Booking]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Ticket_Booking](
+	[TicketId] [int] NOT NULL,
+	[BookingId] [int] NOT NULL,
+	[PriceAtBooking] [decimal](18, 2) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[TicketId] ASC,
+	[BookingId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Tickets]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Tickets](
+	[TicketId] [int] IDENTITY(1,1) NOT NULL,
+	[MatchId] [int] NOT NULL,
+	[SeatZone] [nvarchar](50) NOT NULL,
+	[SeatNumber] [varchar](20) NOT NULL,
+	[Price] [decimal](18, 2) NOT NULL,
+	[Status] [nvarchar](20) NULL,
+	[RowVersion] [timestamp] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[TicketId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Users]    Script Date: 12/16/2026 8:53:15 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Users](
+	[UserId] [int] IDENTITY(1,1) NOT NULL,
+	[FullName] [nvarchar](100) NOT NULL,
+	[Username] [nvarchar](50) NOT NULL,
+	[Email] [nvarchar](150) NOT NULL,
+	[PasswordHash] [nvarchar](255) NOT NULL,
+	[PhoneNumber] [nvarchar](20) NULL,
+	[Avatar] [nvarchar](255) NULL,
+	[Role] [nvarchar](50) NOT NULL,
+	[IsActive] [bit] NOT NULL,
+	[CreatedAt] [datetime] NOT NULL,
+	[LastLoginAt] [datetime] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[UserId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+UNIQUE NONCLUSTERED 
+(
+	[Username] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+UNIQUE NONCLUSTERED 
+(
+	[Email] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[Banners] ADD  DEFAULT ((0)) FOR [DisplayOrder]
+GO
+ALTER TABLE [dbo].[Banners] ADD  DEFAULT ('HomeSlider') FOR [Position]
+GO
+ALTER TABLE [dbo].[Banners] ADD  DEFAULT ((1)) FOR [IsActive]
+GO
+ALTER TABLE [dbo].[Blogs] ADD  DEFAULT (getdate()) FOR [PublishDate]
+GO
+ALTER TABLE [dbo].[Blogs] ADD  DEFAULT ((0)) FOR [IsViews]
+GO
+ALTER TABLE [dbo].[Blogs] ADD  DEFAULT ((1)) FOR [IsPublished]
+GO
+ALTER TABLE [dbo].[Bookings] ADD  DEFAULT (getdate()) FOR [BookingDate]
+GO
+ALTER TABLE [dbo].[Bookings] ADD  DEFAULT ('Pending') FOR [PaymentStatus]
+GO
+ALTER TABLE [dbo].[Categories] ADD  DEFAULT ((0)) FOR [DisplayOrder]
+GO
+ALTER TABLE [dbo].[Contacts] ADD  DEFAULT (getdate()) FOR [CreatedAt]
+GO
+ALTER TABLE [dbo].[Contacts] ADD  DEFAULT ((0)) FOR [IsRead]
+GO
+ALTER TABLE [dbo].[Matches] ADD  DEFAULT (N'Sắp diễn ra') FOR [Status]
+GO
+ALTER TABLE [dbo].[Menus] ADD  DEFAULT ((0)) FOR [DisplayOrder]
+GO
+ALTER TABLE [dbo].[Menus] ADD  DEFAULT ('Header') FOR [Position]
+GO
+ALTER TABLE [dbo].[Menus] ADD  DEFAULT ((1)) FOR [IsActive]
+GO
+ALTER TABLE [dbo].[PlayerStats] ADD  DEFAULT ((0)) FOR [Goals]
+GO
+ALTER TABLE [dbo].[PlayerStats] ADD  DEFAULT ((0)) FOR [Assists]
+GO
+ALTER TABLE [dbo].[PlayerStats] ADD  DEFAULT ((0)) FOR [Appearances]
+GO
+ALTER TABLE [dbo].[PlayerStats] ADD  DEFAULT ((0)) FOR [YellowCards]
+GO
+ALTER TABLE [dbo].[PlayerStats] ADD  DEFAULT ((0)) FOR [RedCards]
+GO
+ALTER TABLE [dbo].[ProductOrders] ADD  DEFAULT (getdate()) FOR [OrderDate]
+GO
+ALTER TABLE [dbo].[ProductOrders] ADD  DEFAULT ('Pending') FOR [OrderStatus]
+GO
+ALTER TABLE [dbo].[ProductOrders] ADD  DEFAULT ('Pending') FOR [PaymentStatus]
+GO
+ALTER TABLE [dbo].[Products] ADD  DEFAULT ((0)) FOR [StockQuantity]
+GO
+ALTER TABLE [dbo].[Products] ADD  DEFAULT (N'Áo thi đấu') FOR [Category]
+GO
+ALTER TABLE [dbo].[Products] ADD  DEFAULT ((1)) FOR [IsActive]
+GO
+ALTER TABLE [dbo].[Sponsors] ADD  DEFAULT ('Sponsor') FOR [SponsorType]
+GO
+ALTER TABLE [dbo].[Sponsors] ADD  DEFAULT ((0)) FOR [DisplayOrder]
+GO
+ALTER TABLE [dbo].[Sponsors] ADD  DEFAULT ((1)) FOR [IsActive]
+GO
+ALTER TABLE [dbo].[Tickets] ADD  DEFAULT ('Available') FOR [Status]
+GO
+ALTER TABLE [dbo].[Users] ADD  CONSTRAINT [DF_Users_Role]  DEFAULT ('User') FOR [Role]
+GO
+ALTER TABLE [dbo].[Users] ADD  CONSTRAINT [DF_Users_IsActive]  DEFAULT ((1)) FOR [IsActive]
+GO
+ALTER TABLE [dbo].[Users] ADD  CONSTRAINT [DF_Users_CreatedAt]  DEFAULT (getdate()) FOR [CreatedAt]
+GO
+ALTER TABLE [dbo].[Blogs]  WITH CHECK ADD FOREIGN KEY([CategoryId])
+REFERENCES [dbo].[Categories] ([CategoryId])
+GO
+ALTER TABLE [dbo].[Menus]  WITH CHECK ADD FOREIGN KEY([ParentId])
+REFERENCES [dbo].[Menus] ([MenuId])
+GO
+ALTER TABLE [dbo].[OrderDetails]  WITH CHECK ADD FOREIGN KEY([OrderId])
+REFERENCES [dbo].[ProductOrders] ([OrderId])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[OrderDetails]  WITH CHECK ADD FOREIGN KEY([ProductId])
+REFERENCES [dbo].[Products] ([ProductId])
+GO
+ALTER TABLE [dbo].[PlayerStats]  WITH CHECK ADD FOREIGN KEY([PlayerId])
+REFERENCES [dbo].[Players] ([PlayerId])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[Ticket_Booking]  WITH CHECK ADD FOREIGN KEY([BookingId])
+REFERENCES [dbo].[Bookings] ([BookingId])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[Ticket_Booking]  WITH CHECK ADD FOREIGN KEY([TicketId])
+REFERENCES [dbo].[Tickets] ([TicketId])
+GO
+ALTER TABLE [dbo].[Tickets]  WITH CHECK ADD FOREIGN KEY([MatchId])
+REFERENCES [dbo].[Matches] ([MatchId])
+ON DELETE CASCADE
+GO
