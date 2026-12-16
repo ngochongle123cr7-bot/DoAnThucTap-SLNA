@@ -35,7 +35,7 @@ public class AccountController : Controller
     {
         if (User.Identity?.IsAuthenticated == true)
         {
-            return RedirectToAction("Index", "Home");
+            return RedirectByCurrentRole();
         }
 
         ViewData["ReturnUrl"] = returnUrl;
@@ -97,6 +97,11 @@ public class AccountController : Controller
         user.LastLoginAt = DateTime.Now;
         await _context.SaveChangesAsync();
 
+        // Chuẩn hóa vai trò để phân luồng & kiểm tra quyền [Authorize(Roles = "Admin")] chính xác
+        var normalizedRole = string.Equals(user.Role?.Trim(), "Admin", StringComparison.OrdinalIgnoreCase)
+            ? "Admin"
+            : (string.IsNullOrWhiteSpace(user.Role) ? "User" : user.Role.Trim());
+
         // Thiết lập Claims
         var claims = new List<Claim>
         {
@@ -104,7 +109,7 @@ public class AccountController : Controller
             new Claim(ClaimTypes.Name, user.FullName),
             new Claim("Username", user.Username),
             new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Role, string.IsNullOrEmpty(user.Role) ? "User" : user.Role)
+            new Claim(ClaimTypes.Role, normalizedRole)
         };
 
         if (!string.IsNullOrEmpty(user.PhoneNumber))
@@ -127,14 +132,23 @@ public class AccountController : Controller
 
         TempData["SuccessMessage"] = $"Chào mừng bạn trở lại, {user.FullName}!";
 
-        if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
+        if (normalizedRole == "Admin")
         {
-            return Redirect(model.ReturnUrl);
+            if (!string.IsNullOrEmpty(model.ReturnUrl) &&
+                Url.IsLocalUrl(model.ReturnUrl) &&
+                model.ReturnUrl.StartsWith("/Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                return Redirect(model.ReturnUrl);
+            }
+
+            return RedirectToAction("Index", "Admin");
         }
 
-        if (user.Role == "Admin")
+        if (!string.IsNullOrEmpty(model.ReturnUrl) &&
+            Url.IsLocalUrl(model.ReturnUrl) &&
+            !model.ReturnUrl.StartsWith("/Admin", StringComparison.OrdinalIgnoreCase))
         {
-            return RedirectToAction("Index", "Admin");
+            return Redirect(model.ReturnUrl);
         }
 
         return RedirectToAction("Index", "Home");
@@ -148,7 +162,7 @@ public class AccountController : Controller
     {
         if (User.Identity?.IsAuthenticated == true)
         {
-            return RedirectToAction("Index", "Home");
+            return RedirectByCurrentRole();
         }
 
         ViewData["ReturnUrl"] = returnUrl;
@@ -295,5 +309,12 @@ public class AccountController : Controller
     public IActionResult AccessDenied()
     {
         return View();
+    }
+
+    private IActionResult RedirectByCurrentRole()
+    {
+        return User.IsInRole("Admin")
+            ? RedirectToAction("Index", "Admin")
+            : RedirectToAction("Index", "Home");
     }
 }

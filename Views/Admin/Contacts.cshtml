@@ -1,0 +1,171 @@
+@model AdminContactsViewModel
+@{
+    ViewData["Title"] = "Hộp thư liên hệ";
+}
+
+<div class="admin-page-header">
+    <div>
+        <div class="admin-eyebrow">HỆ THỐNG · PHẢN HỒI CỔ ĐỘNG VIÊN</div>
+        <h1 class="admin-page-title">Hộp thư liên hệ</h1>
+        <p class="admin-page-subtitle">Theo dõi câu hỏi, góp ý và yêu cầu hợp tác gửi về CLB Sông Lam Nghệ An.</p>
+    </div>
+    <span class="slna-badge slna-badge--gold" style="font-size:.88rem;padding:8px 16px;">
+        <span class="icon-envelope mr-1"></span> @Model.UnreadCount tin nhắn chưa đọc
+    </span>
+</div>
+
+<section class="slna-card">
+    <div class="slna-card-header">
+        <h2><span class="icon-envelope-o mr-2 slna-text-blue"></span>Danh sách liên hệ (@Model.Contacts.Count)</h2>
+        <div class="slna-search-bar">
+            <select id="contactStatusFilter" class="form-control">
+                <option value="">Tất cả trạng thái</option>
+                <option value="unread">Chưa đọc</option>
+                <option value="read">Đã đọc</option>
+            </select>
+            <input type="text" id="contactSearchInput" class="form-control" style="min-width:220px;" placeholder="Tìm tên, email, tiêu đề..." />
+        </div>
+    </div>
+    <div class="slna-card-body p-0">
+        @if (Model.Contacts.Count == 0)
+        {
+            <div class="p-4 text-muted">Hộp thư liên hệ đang trống.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table slna-table" id="contactsTable">
+                    <thead>
+                        <tr>
+                            <th>Người gửi</th>
+                            <th>Tiêu đề &amp; Nội dung</th>
+                            <th>Thời gian</th>
+                            <th>Trạng thái</th>
+                            <th class="text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var contact in Model.Contacts)
+                        {
+                            var isRead = contact.IsRead == true;
+                            <tr data-read="@(isRead ? "read" : "unread")" data-search="@($"{contact.CustomerName} {contact.Email} {contact.Phone} {contact.Subject} {contact.Message}".ToLowerInvariant())"
+                                style="background: @(isRead ? "transparent" : "#fffdf2");">
+                                <td>
+                                    <strong style="color:#0c2468;">@contact.CustomerName</strong>
+                                    <div class="small text-muted">@contact.Email</div>
+                                    @if (!string.IsNullOrWhiteSpace(contact.Phone))
+                                    {
+                                        <div class="small text-muted">@contact.Phone</div>
+                                    }
+                                </td>
+                                <td style="max-width:420px;">
+                                    <div class="font-weight-bold text-dark">@(string.IsNullOrWhiteSpace(contact.Subject) ? "(Không tiêu đề)" : contact.Subject)</div>
+                                    <div class="small text-muted text-truncate">@contact.Message</div>
+                                </td>
+                                <td>@(contact.CreatedAt?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                                <td>
+                                    <span class="slna-badge @(isRead ? "slna-badge--green" : "slna-badge--gold")">
+                                        @(isRead ? "Đã đọc" : "Chưa đọc")
+                                    </span>
+                                </td>
+                                <td class="text-right text-nowrap">
+                                    <button type="button"
+                                            class="btn btn-sm btn-slna-green mr-1 js-view-contact"
+                                            data-name="@contact.CustomerName"
+                                            data-email="@contact.Email"
+                                            data-phone="@contact.Phone"
+                                            data-date="@(contact.CreatedAt?.ToString("dd/MM/yyyy HH:mm") ?? "—")"
+                                            data-subject="@(contact.Subject ?? "(Không tiêu đề)")"
+                                            data-message="@contact.Message">
+                                        <span class="icon-eye mr-1"></span>Xem
+                                    </button>
+                                    <form asp-action="ToggleContactRead" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@contact.ContactId" />
+                                        <button type="submit" class="btn btn-sm btn-slna-gold mr-1" title="Đổi trạng thái đọc">
+                                            <span class="icon-check"></span>
+                                        </button>
+                                    </form>
+                                    <form asp-action="DeleteContact" method="post" class="d-inline" onsubmit="return confirm('Xóa liên hệ từ @contact.CustomerName?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@contact.ContactId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><span class="icon-trash-o"></span></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Modal Xem chi tiết liên hệ -->
+<div class="modal fade slna-modal" id="viewContactModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold"><span class="icon-envelope-open mr-2"></span>Chi tiết tin nhắn liên hệ</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row mb-3 pb-3 border-bottom">
+                    <div class="col-md-6">
+                        <div class="small text-muted">Người gửi</div>
+                        <strong id="cName" class="text-dark"></strong>
+                        <div id="cEmail" class="small text-muted"></div>
+                        <div id="cPhone" class="small text-muted"></div>
+                    </div>
+                    <div class="col-md-6 text-md-right">
+                        <div class="small text-muted">Thời gian gửi</div>
+                        <strong id="cDate"></strong>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <div class="small text-muted">Tiêu đề</div>
+                    <h6 id="cSubject" class="font-weight-bold slna-text-blue"></h6>
+                </div>
+                <div class="p-3 rounded" style="background:#f3f6fc;border:1px solid #d7e0f2;white-space:pre-line;" id="cMessage"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-slna-green" data-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var statusFilter = document.getElementById('contactStatusFilter');
+            var searchInput = document.getElementById('contactSearchInput');
+            var rows = document.querySelectorAll('#contactsTable tbody tr');
+
+            function filterContacts() {
+                var st = statusFilter ? statusFilter.value : '';
+                var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+                rows.forEach(function (row) {
+                    var okS = !st || row.dataset.read === st;
+                    var okQ = !q || row.dataset.search.indexOf(q) !== -1;
+                    row.style.display = (okS && okQ) ? '' : 'none';
+                });
+            }
+
+            if (statusFilter) statusFilter.addEventListener('change', filterContacts);
+            if (searchInput) searchInput.addEventListener('input', filterContacts);
+
+            document.querySelectorAll('.js-view-contact').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('cName').textContent = btn.dataset.name;
+                    document.getElementById('cEmail').textContent = btn.dataset.email;
+                    document.getElementById('cPhone').textContent = btn.dataset.phone || '';
+                    document.getElementById('cDate').textContent = btn.dataset.date;
+                    document.getElementById('cSubject').textContent = btn.dataset.subject;
+                    document.getElementById('cMessage').textContent = btn.dataset.message;
+                    $('#viewContactModal').modal('show');
+                });
+            });
+        })();
+    </script>
+}

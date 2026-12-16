@@ -1,254 +1,275 @@
 @model AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Quản trị viên";
+    ViewData["Title"] = "Tổng quan quản trị";
+    var totalRevenue = Model.TicketRevenue + Model.ProductRevenue;
 }
 
-<section class="admin-dashboard py-5">
-    <div class="container">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-            <div>
-                <p class="admin-eyebrow mb-1">SLNA FC · ADMIN</p>
-                <h1 class="mb-1">Tổng quan quản trị</h1>
-                <p class="text-white-50 mb-0">Xin chào, @User.Identity?.Name. Đây là tình hình hệ thống hiện tại.</p>
-            </div>
-            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-light mt-3 mt-md-0">
-                <i class="icon-home mr-1"></i> Xem trang chủ
+<section class="slna-hero-banner">
+    <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 18px;">
+        <div>
+            <div class="slna-hero-eyebrow">CLB BÓNG ĐÁ SÔNG LAM NGHỆ AN · BẢNG ĐIỀU KHIỂN</div>
+            <h1>Chào mừng trở lại, @(User.Identity?.Name ?? "Quản trị viên")!</h1>
+            <p>Theo dõi nhanh lịch thi đấu, vé sân Vinh, cửa hàng SLNA Store, tin tức và phản hồi từ người hâm mộ.</p>
+        </div>
+        <div class="d-flex flex-wrap" style="gap: 10px;">
+            <a asp-action="Matches" class="btn btn-slna-gold">
+                <span class="icon-plus mr-1"></span> Quản lý trận đấu
             </a>
-        </div>
-
-        <div class="row">
-            <div class="col-sm-6 col-xl-3 mb-3">
-                <div class="admin-stat-card">
-                    <span class="admin-stat-label">Tài khoản đang hoạt động</span>
-                    <strong>@Model.ActiveUserCount</strong>
-                    <span class="admin-stat-icon icon-users"></span>
-                </div>
-            </div>
-            <div class="col-sm-6 col-xl-3 mb-3">
-                <div class="admin-stat-card">
-                    <span class="admin-stat-label">Trận đấu sắp tới</span>
-                    <strong>@Model.UpcomingMatchCount</strong>
-                    <span class="admin-stat-icon icon-calendar"></span>
-                </div>
-            </div>
-            <div class="col-sm-6 col-xl-3 mb-3">
-                <div class="admin-stat-card">
-                    <span class="admin-stat-label">Cầu thủ</span>
-                    <strong>@Model.PlayerCount</strong>
-                    <span class="admin-stat-icon icon-user"></span>
-                </div>
-            </div>
-            <div class="col-sm-6 col-xl-3 mb-3">
-                <div class="admin-stat-card">
-                    <span class="admin-stat-label">Vé còn khả dụng</span>
-                    <strong>@Model.AvailableTicketCount</strong>
-                    <span class="admin-stat-icon icon-ticket"></span>
-                </div>
-            </div>
-        </div>
-
-        <div class="row mt-3">
-            <div class="col-lg-8 mb-4">
-                <div class="admin-panel h-100">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div>
-                            <h2 class="h4 mb-1">Đặt vé gần đây</h2>
-                            <p class="text-white-50 mb-0">@Model.BookingCount lượt đặt vé trong hệ thống</p>
-                        </div>
-                        <a asp-controller="Admin" asp-action="Tickets" class="admin-text-link">Quản lý đặt vé</a>
-                    </div>
-
-                    @if (Model.RecentBookings.Count == 0)
-                    {
-                        <p class="admin-empty mb-0">Chưa có lượt đặt vé nào.</p>
-                    }
-                    else
-                    {
-                        <div class="table-responsive">
-                            <table class="table admin-table mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Khách hàng</th>
-                                        <th>Thời gian</th>
-                                        <th>Tổng tiền</th>
-                                        <th>Thanh toán</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var booking in Model.RecentBookings)
-                                    {
-                                        <tr>
-                                            <td>@booking.CustomerName</td>
-                                            <td>@(booking.BookingDate?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
-                                            <td>@booking.TotalAmount.ToString("N0") đ</td>
-                                            <td><span class="admin-status">@booking.PaymentStatus</span></td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    }
-                </div>
-            </div>
-
-            <div class="col-lg-4 mb-4">
-                <div class="admin-panel h-100">
-                    <h2 class="h4 mb-3">Truy cập nhanh</h2>
-                    <a asp-controller="Admin" asp-action="Matches" class="admin-shortcut">
-                        <span class="icon-calendar"></span>
-                        <span><strong>Quản lý trận đấu</strong><small>Thêm, sửa và xóa lịch thi đấu</small></span>
-                        <span class="icon-angle-right"></span>
-                    </a>
-                    <a asp-controller="Admin" asp-action="Players" class="admin-shortcut">
-                        <span class="icon-users"></span>
-                        <span><strong>Quản lý cầu thủ</strong><small>Cập nhật đội hình</small></span>
-                        <span class="icon-angle-right"></span>
-                    </a>
-                    <a asp-controller="Admin" asp-action="Tickets" class="admin-shortcut">
-                        <span class="icon-ticket"></span>
-                        <span><strong>Vé &amp; đặt vé</strong><small>Quản lý vé và thanh toán</small></span>
-                        <span class="icon-angle-right"></span>
-                    </a>
-                </div>
-            </div>
+            <a asp-action="News" class="btn btn-slna-hero-outline">
+                <span class="icon-newspaper-o mr-1"></span> Đăng tin mới
+            </a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-slna-hero-outline">
+                <span class="icon-home mr-1"></span> Xem trang chủ
+            </a>
         </div>
     </div>
 </section>
 
-<style>
-    .admin-dashboard {
-        min-height: 65vh;
-        color: #1c2c42;
-        background: transparent;
-    }
+<div class="row">
+    <div class="col-sm-6 col-xl-3 mb-4">
+        <div class="slna-stat-card slna-stat-card--blue">
+            <span class="slna-stat-label">Trận đấu sắp tới</span>
+            <strong class="slna-stat-value">@Model.UpcomingMatchCount</strong>
+            <span class="slna-stat-sub">
+                @(Model.NextMatch is not null ? $"Kế tiếp: vs {Model.NextMatch.OpponentTeam}" : "Chưa có lịch sắp tới")
+            </span>
+            <span class="slna-stat-icon"><span class="icon-calendar"></span></span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 mb-4">
+        <div class="slna-stat-card slna-stat-card--gold">
+            <span class="slna-stat-label">Vé còn khả dụng</span>
+            <strong class="slna-stat-value">@Model.AvailableTicketCount</strong>
+            <span class="slna-stat-sub">@Model.BookingCount lượt đặt vé trong hệ thống</span>
+            <span class="slna-stat-icon"><span class="icon-ticket"></span></span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 mb-4">
+        <div class="slna-stat-card slna-stat-card--blue">
+            <span class="slna-stat-label">Đội hình &amp; Tài khoản</span>
+            <strong class="slna-stat-value">@Model.PlayerCount <span style="font-size:1rem;font-weight:600;color:#52648d;">cầu thủ</span></strong>
+            <span class="slna-stat-sub">@Model.ActiveUserCount tài khoản đang hoạt động</span>
+            <span class="slna-stat-icon"><span class="icon-futbol-o"></span></span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 mb-4">
+        <div class="slna-stat-card slna-stat-card--gold">
+            <span class="slna-stat-label">Tổng doanh thu đã thu</span>
+            <strong class="slna-stat-value" style="font-size:1.55rem;">@totalRevenue.ToString("N0") đ</strong>
+            <span class="slna-stat-sub">Vé: @Model.TicketRevenue.ToString("N0") đ · Shop: @Model.ProductRevenue.ToString("N0") đ</span>
+            <span class="slna-stat-icon"><span class="icon-bar-chart"></span></span>
+        </div>
+    </div>
+</div>
 
-    .admin-dashboard h1,
-    .admin-dashboard h2 {
-        color: #12233a;
-    }
+<div class="row">
+    <div class="col-sm-6 col-xl-3 mb-4">
+        <div class="slna-stat-card slna-stat-card--gold">
+            <span class="slna-stat-label">Bài viết đã xuất bản</span>
+            <strong class="slna-stat-value">@Model.PublishedBlogCount</strong>
+            <span class="slna-stat-sub"><a asp-action="News" class="slna-text-blue font-weight-bold">Quản lý tin tức →</a></span>
+            <span class="slna-stat-icon"><span class="icon-newspaper-o"></span></span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 mb-4">
+        <div class="slna-stat-card slna-stat-card--blue">
+            <span class="slna-stat-label">Sản phẩm đang mở bán</span>
+            <strong class="slna-stat-value">@Model.ActiveProductCount</strong>
+            <span class="slna-stat-sub">@Model.ProductOrderCount đơn hàng SLNA Store</span>
+            <span class="slna-stat-icon"><span class="icon-shopping-bag"></span></span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 mb-4">
+        <div class="slna-stat-card slna-stat-card--gold">
+            <span class="slna-stat-label">Liên hệ chưa đọc</span>
+            <strong class="slna-stat-value">@Model.UnreadContactCount</strong>
+            <span class="slna-stat-sub"><a asp-action="Contacts" class="slna-text-blue font-weight-bold">Mở hộp thư liên hệ →</a></span>
+            <span class="slna-stat-icon"><span class="icon-envelope-o"></span></span>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 mb-4">
+        <div class="slna-stat-card slna-stat-card--blue">
+            <span class="slna-stat-label">Trận đấu kế tiếp</span>
+            @if (Model.NextMatch is not null)
+            {
+                <strong class="slna-stat-value" style="font-size:1.15rem;line-height:1.35;">SLNA vs @Model.NextMatch.OpponentTeam</strong>
+                <span class="slna-stat-sub">@Model.NextMatch.MatchDate.ToString("dd/MM/yyyy HH:mm") · @Model.NextMatch.Stadium</span>
+            }
+            else
+            {
+                <strong class="slna-stat-value" style="font-size:1.15rem;">Chưa có lịch</strong>
+                <span class="slna-stat-sub"><a asp-action="Matches" class="slna-text-blue font-weight-bold">Tạo trận đấu →</a></span>
+            }
+            <span class="slna-stat-icon"><span class="icon-trophy"></span></span>
+        </div>
+    </div>
+</div>
 
-    .admin-eyebrow {
-        color: #fdb813;
-        font-size: .78rem;
-        font-weight: 800;
-        letter-spacing: .12em;
-    }
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="slna-card h-100">
+            <div class="slna-card-header">
+                <div>
+                    <h2><span class="icon-ticket mr-2 slna-text-blue"></span>Đặt vé gần đây</h2>
+                </div>
+                <a asp-action="Tickets" class="btn btn-sm btn-slna-outline">Xem tất cả (@Model.BookingCount)</a>
+            </div>
+            <div class="slna-card-body p-0">
+                @if (Model.RecentBookings.Count == 0)
+                {
+                    <div class="p-4 text-muted">Chưa có lượt đặt vé nào trong hệ thống.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table slna-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Khách hàng</th>
+                                    <th>Thời gian</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Thanh toán</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var booking in Model.RecentBookings)
+                                {
+                                    var badgeClass = booking.PaymentStatus.Equals("Paid", StringComparison.OrdinalIgnoreCase)
+                                        ? "slna-badge--green"
+                                        : booking.PaymentStatus.Equals("Cancelled", StringComparison.OrdinalIgnoreCase)
+                                            ? "slna-badge--red"
+                                            : "slna-badge--gold";
+                                    <tr>
+                                        <td><strong>#@booking.BookingId</strong></td>
+                                        <td>@booking.CustomerName</td>
+                                        <td>@(booking.BookingDate?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                                        <td><strong>@booking.TotalAmount.ToString("N0") đ</strong></td>
+                                        <td><span class="slna-badge @badgeClass">@booking.PaymentStatus</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
 
-    .admin-stat-card,
-    .admin-panel {
-        height: 100%;
-        padding: 22px;
-        border: 1px solid #e3e9f1;
-        border-radius: 14px;
-        background: #fff;
-        box-shadow: 0 5px 20px rgba(15,35,60,.04);
-    }
+    <div class="col-lg-4 mb-4">
+        <div class="slna-card h-100">
+            <div class="slna-card-header">
+                <h2><span class="icon-th-large mr-2 slna-text-blue"></span>Truy cập nhanh</h2>
+            </div>
+            <div class="slna-card-body p-3">
+                <a asp-action="Matches" class="slna-shortcut">
+                    <span class="slna-shortcut-icon"><span class="icon-calendar"></span></span>
+                    <span><strong>Quản lý trận đấu</strong><small>Cập nhật lịch, sân Vinh &amp; tỷ số</small></span>
+                </a>
+                <a asp-action="Players" class="slna-shortcut">
+                    <span class="slna-shortcut-icon"><span class="icon-futbol-o"></span></span>
+                    <span><strong>Cầu thủ &amp; Chỉ số</strong><small>Đội hình và thống kê mùa giải</small></span>
+                </a>
+                <a asp-action="Tickets" class="slna-shortcut">
+                    <span class="slna-shortcut-icon"><span class="icon-ticket"></span></span>
+                    <span><strong>Vé &amp; Đặt vé</strong><small>Phát hành vé hàng loạt &amp; duyệt đặt</small></span>
+                </a>
+                <a asp-action="News" class="slna-shortcut">
+                    <span class="slna-shortcut-icon"><span class="icon-newspaper-o"></span></span>
+                    <span><strong>Tin tức &amp; Danh mục</strong><small>Đăng bài viết CLB Sông Lam Nghệ An</small></span>
+                </a>
+                <a asp-action="Products" class="slna-shortcut">
+                    <span class="slna-shortcut-icon"><span class="icon-shopping-bag"></span></span>
+                    <span><strong>SLNA Store &amp; Đơn hàng</strong><small>Áo đấu, phụ kiện và xử lý giao hàng</small></span>
+                </a>
+                <a asp-action="Media" class="slna-shortcut">
+                    <span class="slna-shortcut-icon"><span class="icon-photo"></span></span>
+                    <span><strong>Banner &amp; Tài trợ</strong><small>Quản lý slider trang chủ và đối tác</small></span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
 
-    .admin-stat-card {
-        position: relative;
-        min-height: 142px;
-    }
+<div class="row">
+    <div class="col-lg-7 mb-4">
+        <div class="slna-card h-100">
+            <div class="slna-card-header">
+                <h2><span class="icon-shopping-bag mr-2 slna-text-blue"></span>Đơn hàng SLNA Store gần đây</h2>
+                <a asp-action="Products" class="btn btn-sm btn-slna-outline">Quản lý đơn hàng</a>
+            </div>
+            <div class="slna-card-body p-0">
+                @if (Model.RecentOrders.Count == 0)
+                {
+                    <div class="p-4 text-muted">Chưa có đơn hàng sản phẩm nào.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table slna-table">
+                            <thead>
+                                <tr>
+                                    <th>Đơn</th>
+                                    <th>Khách hàng</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in Model.RecentOrders)
+                                {
+                                    <tr>
+                                        <td><strong>#@order.OrderId</strong></td>
+                                        <td>
+                                            @order.CustomerName
+                                            <div class="small text-muted">@(order.OrderDate?.ToString("dd/MM/yyyy HH:mm") ?? "—")</div>
+                                        </td>
+                                        <td><strong>@order.TotalAmount.ToString("N0") đ</strong></td>
+                                        <td>
+                                            <span class="slna-badge @(order.OrderStatus == "Completed" ? "slna-badge--green" : order.OrderStatus == "Cancelled" ? "slna-badge--red" : "slna-badge--gold")">
+                                                @order.OrderStatus
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
 
-    .admin-stat-label {
-        display: block;
-        max-width: 80%;
-        color: #708096;
-        font-size: .86rem;
-    }
-
-    .admin-stat-card strong {
-        display: block;
-        margin-top: 12px;
-        color: #fdb813;
-        font-size: 2rem;
-    }
-
-    .admin-stat-icon {
-        position: absolute;
-        right: 20px;
-        bottom: 20px;
-        color: rgba(253,184,19,.45);
-        font-size: 1.65rem;
-    }
-
-    .admin-panel {
-        padding: 24px;
-    }
-
-    .admin-table {
-        color: #1c2c42;
-    }
-
-    .admin-table thead th {
-        border-top: 0;
-        border-bottom: 1px solid #e3e9f1;
-        color: #98700b;
-        font-size: .78rem;
-        text-transform: uppercase;
-    }
-
-    .admin-table td {
-        border-color: #e8edf3;
-        vertical-align: middle;
-    }
-
-    .admin-status {
-        display: inline-block;
-        padding: 4px 9px;
-        border-radius: 20px;
-        background: rgba(253,184,19,.14);
-        color: #98700b;
-        font-size: .8rem;
-    }
-
-    .admin-text-link {
-        color: #fdb813;
-        font-weight: 700;
-    }
-
-    .admin-text-link:hover {
-        color: #12233a;
-    }
-
-    .admin-shortcut {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 15px 0;
-        border-bottom: 1px solid #e8edf3;
-        color: #12233a;
-    }
-
-    .admin-shortcut:hover {
-        color: #98700b;
-        text-decoration: none;
-    }
-
-    .admin-shortcut > span:first-child {
-        width: 22px;
-        color: #fdb813;
-        text-align: center;
-    }
-
-    .admin-shortcut > span:nth-child(2) {
-        flex: 1;
-    }
-
-    .admin-shortcut strong,
-    .admin-shortcut small {
-        display: block;
-    }
-
-    .admin-shortcut small,
-    .admin-note,
-    .admin-empty {
-        color: #708096;
-    }
-
-    .admin-note {
-        padding: 12px;
-        border-left: 3px solid #fdb813;
-        background: #f8fafc;
-        font-size: .82rem;
-    }
-</style>
+    <div class="col-lg-5 mb-4">
+        <div class="slna-card h-100">
+            <div class="slna-card-header">
+                <h2><span class="icon-envelope-o mr-2 slna-text-blue"></span>Liên hệ mới nhất</h2>
+                <a asp-action="Contacts" class="btn btn-sm btn-slna-outline">Xem hộp thư</a>
+            </div>
+            <div class="slna-card-body">
+                @if (Model.RecentContacts.Count == 0)
+                {
+                    <p class="text-muted mb-0">Chưa có tin nhắn liên hệ nào.</p>
+                }
+                else
+                {
+                    <div class="d-grid" style="gap: 12px;">
+                        @foreach (var contact in Model.RecentContacts)
+                        {
+                            <div class="p-3 rounded" style="background: @(contact.IsRead == true ? "#f5f8ff" : "#fff9db"); border: 1px solid @(contact.IsRead == true ? "#d7e0f2" : "#fce98a");">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong style="color:#0c2468;">@contact.CustomerName</strong>
+                                    <span class="slna-badge @(contact.IsRead == true ? "slna-badge--muted" : "slna-badge--gold")">
+                                        @(contact.IsRead == true ? "Đã đọc" : "Mới")
+                                    </span>
+                                </div>
+                                <div class="small font-weight-bold text-dark">@(string.IsNullOrWhiteSpace(contact.Subject) ? "(Không tiêu đề)" : contact.Subject)</div>
+                                <div class="small text-muted text-truncate">@contact.Message</div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

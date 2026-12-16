@@ -15,8 +15,12 @@ builder.Services.AddHttpClient<IAzureSpeechService, AzureSpeechService>(client =
 });
 
 // 1. ĐĂNG KÝ DATABASE Ở ĐÂY (Phải nằm trên builder.Build())
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "Connection string 'DefaultConnection' is missing. Configure it with .NET User Secrets or the ConnectionStrings__DefaultConnection environment variable.");
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(connectionString));
 
 // Đăng ký dịch vụ băm mật khẩu bảo mật
 builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();

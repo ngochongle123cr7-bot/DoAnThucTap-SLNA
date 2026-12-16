@@ -1,0 +1,319 @@
+@model AdminProductsViewModel
+@{
+    ViewData["Title"] = "Sản phẩm & Đơn hàng SLNA Store";
+    var fallbackImg = Url.Content("~/images/LogoSLNA.png");
+}
+
+<div class="admin-page-header">
+    <div>
+        <div class="admin-eyebrow">TRUYỀN THÔNG &amp; CỬA HÀNG · SLNA STORE</div>
+        <h1 class="admin-page-title">Sản phẩm &amp; Đơn hàng</h1>
+        <p class="admin-page-subtitle">Quản lý áo đấu, phụ kiện lưu niệm Sông Lam Nghệ An và xử lý đơn hàng người hâm mộ.</p>
+    </div>
+    <button type="button" class="btn btn-slna-gold" data-toggle="modal" data-target="#productModal">
+        <span class="icon-plus mr-1"></span> Thêm sản phẩm
+    </button>
+</div>
+
+<ul class="nav nav-tabs slna-tabs mb-3" role="tablist">
+    <li class="nav-item">
+        <a class="nav-link active" data-toggle="tab" href="#productsPane" role="tab">
+            <span class="icon-shopping-bag mr-1"></span> Sản phẩm (@Model.Products.Count)
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-toggle="tab" href="#ordersPane" role="tab">
+            <span class="icon-shopping-cart mr-1"></span> Đơn hàng (@Model.Orders.Count)
+        </a>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="productsPane" role="tabpanel">
+        <section class="slna-card">
+            <div class="slna-card-header">
+                <h2>Kho sản phẩm SLNA Store</h2>
+                <input type="text" id="productSearchInput" class="form-control" style="max-width:260px;" placeholder="Tìm tên sản phẩm, danh mục..." />
+            </div>
+            <div class="slna-card-body p-0">
+                @if (Model.Products.Count == 0)
+                {
+                    <div class="p-4 text-muted">Chưa có sản phẩm nào trong cửa hàng.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table slna-table" id="productsTable">
+                            <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Danh mục</th>
+                                    <th>Đơn giá</th>
+                                    <th>Tồn kho</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var product in Model.Products)
+                                {
+                                    var active = product.IsActive == true;
+                                    <tr data-search="@($"{product.ProductName} {product.Category}".ToLowerInvariant())">
+                                        <td>
+                                            <div class="d-flex align-items-center" style="gap: 12px;">
+                                                <img src="@(string.IsNullOrWhiteSpace(product.ImageUrl) ? fallbackImg : product.ImageUrl)"
+                                                     data-fallback="@fallbackImg"
+                                                     onerror="this.onerror=null;this.src=this.dataset.fallback;"
+                                                     alt="@product.ProductName"
+                                                     class="slna-thumb-preview" />
+                                                <div>
+                                                    <strong style="color:#0c2468;">@product.ProductName</strong>
+                                                    @if (!string.IsNullOrWhiteSpace(product.Description))
+                                                    {
+                                                        <div class="small text-muted text-truncate" style="max-width:260px;">@product.Description</div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><span class="slna-badge slna-badge--green">@(product.Category ?? "Áo thi đấu")</span></td>
+                                        <td><strong>@product.Price.ToString("N0") đ</strong></td>
+                                        <td>
+                                            <span class="slna-badge @((product.StockQuantity ?? 0) > 5 ? "slna-badge--green" : "slna-badge--gold")">
+                                                @(product.StockQuantity ?? 0) sp
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="slna-badge @(active ? "slna-badge--green" : "slna-badge--muted")">
+                                                @(active ? "Đang bán" : "Tạm ẩn")
+                                            </span>
+                                        </td>
+                                        <td class="text-right text-nowrap">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-slna-green mr-1 js-edit-product"
+                                                    data-id="@product.ProductId"
+                                                    data-name="@product.ProductName"
+                                                    data-cat="@product.Category"
+                                                    data-price="@product.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                                    data-stock="@(product.StockQuantity ?? 0)"
+                                                    data-img="@product.ImageUrl"
+                                                    data-desc="@product.Description"
+                                                    data-active="@active.ToString().ToLowerInvariant()">
+                                                <span class="icon-pencil mr-1"></span>Sửa
+                                            </button>
+                                            <form asp-action="DeleteProduct" method="post" class="d-inline" onsubmit="return confirm('Xóa sản phẩm @product.ProductName?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@product.ProductId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"><span class="icon-trash-o"></span></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="tab-pane fade" id="ordersPane" role="tabpanel">
+        <section class="slna-card">
+            <div class="slna-card-header">
+                <h2>Đơn hàng sản phẩm (@Model.Orders.Count)</h2>
+            </div>
+            <div class="slna-card-body p-0">
+                @if (Model.Orders.Count == 0)
+                {
+                    <div class="p-4 text-muted">Chưa có đơn hàng sản phẩm nào.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table slna-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Khách hàng &amp; Giao hàng</th>
+                                    <th>Chi tiết sản phẩm</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Cập nhật trạng thái</th>
+                                    <th class="text-right">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in Model.Orders)
+                                {
+                                    var oStatus = order.OrderStatus ?? "Pending";
+                                    var pStatus = order.PaymentStatus ?? "Pending";
+                                    <tr>
+                                        <td>
+                                            <strong>#@order.OrderId</strong>
+                                            <div class="small text-muted">@(order.OrderDate?.ToString("dd/MM/yyyy") ?? "—")</div>
+                                        </td>
+                                        <td>
+                                            <strong>@order.CustomerName</strong> · @order.CustomerPhone
+                                            <div class="small text-muted">@order.ShippingAddress</div>
+                                        </td>
+                                        <td>
+                                            @if (order.OrderDetails.Count == 0)
+                                            {
+                                                <span class="text-muted small">Không có chi tiết</span>
+                                            }
+                                            else
+                                            {
+                                                <ul class="list-unstyled mb-0 small">
+                                                    @foreach (var d in order.OrderDetails)
+                                                    {
+                                                        <li>@(d.Product?.ProductName ?? $"SP #{d.ProductId}") × @d.Quantity @(!string.IsNullOrWhiteSpace(d.SizeSelected) ? $"({d.SizeSelected})" : "")</li>
+                                                    }
+                                                </ul>
+                                            }
+                                        </td>
+                                        <td><strong>@order.TotalAmount.ToString("N0") đ</strong></td>
+                                        <td>
+                                            <form asp-action="UpdateProductOrder" method="post" class="d-flex flex-wrap align-items-center" style="gap:6px;">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="OrderId" value="@order.OrderId" />
+                                                <select name="OrderStatus" class="form-control form-control-sm" style="width:120px;">
+                                                    <option value="Pending" selected="@(oStatus == "Pending")">Pending</option>
+                                                    <option value="Processing" selected="@(oStatus == "Processing")">Processing</option>
+                                                    <option value="Shipping" selected="@(oStatus == "Shipping")">Shipping</option>
+                                                    <option value="Completed" selected="@(oStatus == "Completed")">Completed</option>
+                                                    <option value="Cancelled" selected="@(oStatus == "Cancelled")">Cancelled</option>
+                                                </select>
+                                                <select name="PaymentStatus" class="form-control form-control-sm" style="width:110px;">
+                                                    <option value="Pending" selected="@(pStatus == "Pending")">Pending</option>
+                                                    <option value="Paid" selected="@(pStatus == "Paid")">Paid</option>
+                                                    <option value="Failed" selected="@(pStatus == "Failed")">Failed</option>
+                                                    <option value="Refunded" selected="@(pStatus == "Refunded")">Refunded</option>
+                                                </select>
+                                                <button type="submit" class="btn btn-sm btn-slna-gold">Lưu</button>
+                                            </form>
+                                        </td>
+                                        <td class="text-right">
+                                            <form asp-action="DeleteProductOrder" method="post" onsubmit="return confirm('Xóa đơn hàng #@order.OrderId?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@order.OrderId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"><span class="icon-trash-o"></span></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- Modal Thêm/Sửa Sản phẩm -->
+<div class="modal fade slna-modal" id="productModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="productModalTitle"><span class="icon-shopping-bag mr-2"></span>Thêm sản phẩm SLNA Store</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SaveProduct" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ProductId" id="prodIdField" />
+                <div class="modal-body p-4">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    <div class="form-row">
+                        <div class="form-group col-md-8">
+                            <label>Tên sản phẩm *</label>
+                            <input name="ProductName" id="prodNameField" class="form-control" required maxlength="200" placeholder="VD: Áo đấu sân nhà SLNA 2025/26 (Vàng)" />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Danh mục</label>
+                            <input name="Category" id="prodCatField" class="form-control" maxlength="100" value="Áo thi đấu" list="prodCategoryList" />
+                            <datalist id="prodCategoryList">
+                                <option value="Áo thi đấu"></option>
+                                <option value="Áo tập luyện"></option>
+                                <option value="Khăn & Phụ kiện"></option>
+                                <option value="Quà lưu niệm"></option>
+                            </datalist>
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Giá bán (đ) *</label>
+                            <input name="Price" id="prodPriceField" type="number" min="0.01" step="0.01" class="form-control" required value="350000" />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Tồn kho *</label>
+                            <input name="StockQuantity" id="prodStockField" type="number" min="0" class="form-control" required value="50" />
+                        </div>
+                        <div class="form-group col-md-4 d-flex align-items-end">
+                            <label class="mb-2">
+                                <input type="checkbox" name="IsActive" id="prodActiveField" value="true" checked /> Đang mở bán
+                            </label>
+                            <input type="hidden" name="IsActive" value="false" />
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label>Đường dẫn ảnh URL</label>
+                            <input name="ImageUrl" id="prodImgField" class="form-control" maxlength="255" placeholder="/images/products/..." />
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label>Mô tả sản phẩm</label>
+                            <textarea name="Description" id="prodDescField" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Lưu sản phẩm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var searchInput = document.getElementById('productSearchInput');
+            var rows = document.querySelectorAll('#productsTable tbody tr');
+            if (searchInput) {
+                searchInput.addEventListener('input', function () {
+                    var q = (searchInput.value || '').trim().toLowerCase();
+                    rows.forEach(function (row) {
+                        row.style.display = (!q || row.dataset.search.indexOf(q) !== -1) ? '' : 'none';
+                    });
+                });
+            }
+
+            $('[data-target="#productModal"]').on('click', function () {
+                document.getElementById('prodIdField').value = '';
+                document.getElementById('prodNameField').value = '';
+                document.getElementById('prodCatField').value = 'Áo thi đấu';
+                document.getElementById('prodPriceField').value = '350000';
+                document.getElementById('prodStockField').value = '50';
+                document.getElementById('prodImgField').value = '';
+                document.getElementById('prodDescField').value = '';
+                document.getElementById('prodActiveField').checked = true;
+                document.getElementById('productModalTitle').innerHTML = '<span class="icon-shopping-bag mr-2"></span>Thêm sản phẩm SLNA Store';
+            });
+
+            document.querySelectorAll('.js-edit-product').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('prodIdField').value = btn.dataset.id;
+                    document.getElementById('prodNameField').value = btn.dataset.name;
+                    document.getElementById('prodCatField').value = btn.dataset.cat || 'Áo thi đấu';
+                    document.getElementById('prodPriceField').value = btn.dataset.price;
+                    document.getElementById('prodStockField').value = btn.dataset.stock;
+                    document.getElementById('prodImgField').value = btn.dataset.img || '';
+                    document.getElementById('prodDescField').value = btn.dataset.desc || '';
+                    document.getElementById('prodActiveField').checked = btn.dataset.active === 'true';
+                    document.getElementById('productModalTitle').innerHTML = '<span class="icon-pencil mr-2"></span>Cập nhật sản phẩm';
+                    $('#productModal').modal('show');
+                });
+            });
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <text>$('#productModal').modal('show');</text>
+            }
+        })();
+    </script>
+}

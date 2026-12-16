@@ -3,54 +3,248 @@
     ViewData["Title"] = "Quản lý trận đấu";
 }
 
-<h1 class="admin-page-title">Quản lý trận đấu</h1>
-<p class="admin-page-subtitle">Thêm trận đấu mới hoặc cập nhật lịch, sân đấu, trạng thái và tỷ số.</p>
-
-<section class="card border-0 shadow-sm mb-4">
-    <div class="card-body p-4">
-        <h2 class="h5 mb-3">Thêm trận đấu</h2>
-        <form asp-action="SaveMatch" method="post">
-            @Html.AntiForgeryToken()
-            <div asp-validation-summary="All" class="text-danger mb-3"></div>
-            <div class="form-row">
-                <div class="form-group col-md-3"><label>Đối thủ</label><input asp-for="NewMatch.OpponentTeam" name="OpponentTeam" class="form-control" required maxlength="100" /></div>
-                <div class="form-group col-md-3"><label>Ngày giờ</label><input name="MatchDate" type="datetime-local" value="@Model.NewMatch.MatchDate.ToString("yyyy-MM-ddTHH:mm")" class="form-control" required /></div>
-                <div class="form-group col-md-3"><label>Sân vận động</label><input asp-for="NewMatch.Stadium" name="Stadium" class="form-control" required maxlength="100" /></div>
-                <div class="form-group col-md-3"><label>Giải đấu</label><input asp-for="NewMatch.Competition" name="Competition" class="form-control" maxlength="100" /></div>
-                <div class="form-group col-md-3"><label>Trạng thái</label><input name="Status" value="Sắp diễn ra" class="form-control" maxlength="50" /></div>
-                <div class="form-group col-md-3"><label>Tỷ số</label><input name="Score" class="form-control" maxlength="20" /></div>
-            </div>
-            <button class="btn btn-primary" type="submit">Thêm trận đấu</button>
-        </form>
+<div class="admin-page-header">
+    <div>
+        <div class="admin-eyebrow">CLB &amp; THI ĐẤU · LỊCH ĐẤU</div>
+        <h1 class="admin-page-title">Quản lý trận đấu</h1>
+        <p class="admin-page-subtitle">Lên lịch thi đấu cho Sông Lam Nghệ An, cập nhật sân đấu, trạng thái và tỷ số.</p>
     </div>
-</section>
+    <button type="button" class="btn btn-slna-gold" data-toggle="modal" data-target="#createMatchModal">
+        <span class="icon-plus mr-1"></span> Thêm trận đấu
+    </button>
+</div>
 
-<section class="card border-0 shadow-sm">
-    <div class="card-body p-4">
-        <h2 class="h5 mb-3">Danh sách trận đấu (@Model.Matches.Count)</h2>
-        @foreach (var match in Model.Matches)
+<section class="slna-card">
+    <div class="slna-card-header">
+        <h2><span class="icon-calendar mr-2 slna-text-blue"></span>Danh sách trận đấu (@Model.Matches.Count)</h2>
+        <div class="slna-search-bar">
+            <input type="text" id="matchSearchInput" class="form-control" style="min-width:230px;" placeholder="Tìm đối thủ, sân, giải đấu..." />
+            <select id="matchStatusFilter" class="form-control">
+                <option value="">Tất cả trạng thái</option>
+                <option value="Sắp diễn ra">Sắp diễn ra</option>
+                <option value="Đang diễn ra">Đang diễn ra</option>
+                <option value="Đã kết thúc">Đã kết thúc</option>
+            </select>
+        </div>
+    </div>
+    <div class="slna-card-body p-0">
+        @if (Model.Matches.Count == 0)
         {
-            <div class="admin-record">
-                <form asp-action="SaveMatch" method="post">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="MatchId" value="@match.MatchId" />
-                    <div class="form-row align-items-end">
-                        <div class="form-group col-lg-2"><label>Đối thủ</label><input name="OpponentTeam" value="@match.OpponentTeam" class="form-control" required maxlength="100" /></div>
-                        <div class="form-group col-lg-2"><label>Ngày giờ</label><input name="MatchDate" type="datetime-local" value="@match.MatchDate.ToString("yyyy-MM-ddTHH:mm")" class="form-control" required /></div>
-                        <div class="form-group col-lg-2"><label>Sân</label><input name="Stadium" value="@match.Stadium" class="form-control" required maxlength="100" /></div>
-                        <div class="form-group col-lg-2"><label>Giải đấu</label><input name="Competition" value="@match.Competition" class="form-control" maxlength="100" /></div>
-                        <div class="form-group col-lg-2"><label>Trạng thái</label><input name="Status" value="@match.Status" class="form-control" maxlength="50" /></div>
-                        <div class="form-group col-lg-1"><label>Tỷ số</label><input name="Score" value="@match.Score" class="form-control" maxlength="20" /></div>
-                        <div class="form-group col-lg-1 d-flex"><button class="btn btn-sm btn-primary mr-1">Lưu</button></div>
-                    </div>
-                </form>
-                <form asp-action="DeleteMatch" method="post" class="text-right mt-n3 mb-2" onsubmit="return confirm('Xóa trận đấu này?');">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@match.MatchId" />
-                    <button class="btn btn-sm btn-outline-danger">Xóa trận</button>
-                </form>
+            <div class="p-4 text-muted">Chưa có trận đấu nào trong hệ thống.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table slna-table" id="matchesTable">
+                    <thead>
+                        <tr>
+                            <th>Cặp đấu</th>
+                            <th>Thời gian</th>
+                            <th>Sân vận động</th>
+                            <th>Giải đấu</th>
+                            <th>Tỷ số</th>
+                            <th>Trạng thái</th>
+                            <th class="text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var match in Model.Matches)
+                        {
+                            var status = match.Status ?? "Sắp diễn ra";
+                            var badgeClass = status.Contains("kết thúc", StringComparison.OrdinalIgnoreCase)
+                                ? "slna-badge--muted"
+                                : status.Contains("đang", StringComparison.OrdinalIgnoreCase)
+                                    ? "slna-badge--gold"
+                                    : "slna-badge--green";
+                            <tr data-search="@($"{match.OpponentTeam} {match.Stadium} {match.Competition}".ToLowerInvariant())" data-status="@status">
+                                <td>
+                                    <strong style="color:#0c2468;">SLNA</strong>
+                                    <span class="text-muted mx-1">vs</span>
+                                    <strong>@match.OpponentTeam</strong>
+                                </td>
+                                <td>@match.MatchDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@match.Stadium</td>
+                                <td>@(string.IsNullOrWhiteSpace(match.Competition) ? "—" : match.Competition)</td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(match.Score))
+                                    {
+                                        <span class="slna-badge slna-badge--gold">@match.Score</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td><span class="slna-badge @badgeClass">@status</span></td>
+                                <td class="text-right text-nowrap">
+                                    <button type="button"
+                                            class="btn btn-sm btn-slna-green mr-1 js-edit-match"
+                                            data-id="@match.MatchId"
+                                            data-opponent="@match.OpponentTeam"
+                                            data-date="@match.MatchDate.ToString("yyyy-MM-ddTHH:mm")"
+                                            data-stadium="@match.Stadium"
+                                            data-competition="@match.Competition"
+                                            data-status="@match.Status"
+                                            data-score="@match.Score">
+                                        <span class="icon-pencil mr-1"></span>Sửa
+                                    </button>
+                                    <form asp-action="DeleteMatch" method="post" class="d-inline" onsubmit="return confirm('Xóa trận SLNA vs @match.OpponentTeam?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@match.MatchId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><span class="icon-trash-o"></span></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         }
     </div>
 </section>
-<style>.admin-record { padding: 14px 0 4px; border-bottom: 1px solid #e8edf3; } .admin-record label { color: #68788e; font-size: .78rem; }</style>
+
+<!-- Modal Thêm trận đấu -->
+<div class="modal fade slna-modal" id="createMatchModal" tabindex="-1" role="dialog" aria-labelledby="createMatchLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="createMatchLabel"><span class="icon-calendar mr-2"></span>Thêm trận đấu mới</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SaveMatch" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body p-4">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Đội đối thủ *</label>
+                            <input asp-for="NewMatch.OpponentTeam" name="OpponentTeam" class="form-control" required maxlength="100" placeholder="VD: Hoàng Anh Gia Lai" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Ngày giờ thi đấu *</label>
+                            <input name="MatchDate" type="datetime-local" value="@Model.NewMatch.MatchDate.ToString("yyyy-MM-ddTHH:mm")" class="form-control" required />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Sân vận động *</label>
+                            <input asp-for="NewMatch.Stadium" name="Stadium" class="form-control" required maxlength="100" value="@(string.IsNullOrWhiteSpace(Model.NewMatch.Stadium) ? "Sân vận động Vinh" : Model.NewMatch.Stadium)" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Giải đấu</label>
+                            <input asp-for="NewMatch.Competition" name="Competition" class="form-control" maxlength="100" value="@(string.IsNullOrWhiteSpace(Model.NewMatch.Competition) ? "V.League 1" : Model.NewMatch.Competition)" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Trạng thái</label>
+                            <select name="Status" class="form-control">
+                                <option value="Sắp diễn ra">Sắp diễn ra</option>
+                                <option value="Đang diễn ra">Đang diễn ra</option>
+                                <option value="Đã kết thúc">Đã kết thúc</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Tỷ số (nếu có)</label>
+                            <input name="Score" class="form-control" maxlength="20" placeholder="VD: 2 - 1" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Thêm trận đấu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sửa trận đấu -->
+<div class="modal fade slna-modal" id="editMatchModal" tabindex="-1" role="dialog" aria-labelledby="editMatchLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="editMatchLabel"><span class="icon-pencil mr-2"></span>Cập nhật trận đấu</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SaveMatch" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="MatchId" id="editMatchId" />
+                <div class="modal-body p-4">
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Đội đối thủ *</label>
+                            <input name="OpponentTeam" id="editOpponent" class="form-control" required maxlength="100" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Ngày giờ thi đấu *</label>
+                            <input name="MatchDate" id="editMatchDate" type="datetime-local" class="form-control" required />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Sân vận động *</label>
+                            <input name="Stadium" id="editStadium" class="form-control" required maxlength="100" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Giải đấu</label>
+                            <input name="Competition" id="editCompetition" class="form-control" maxlength="100" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Trạng thái</label>
+                            <input name="Status" id="editStatus" class="form-control" maxlength="50" list="matchStatusOptions" />
+                            <datalist id="matchStatusOptions">
+                                <option value="Sắp diễn ra"></option>
+                                <option value="Đang diễn ra"></option>
+                                <option value="Đã kết thúc"></option>
+                            </datalist>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Tỷ số</label>
+                            <input name="Score" id="editScore" class="form-control" maxlength="20" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var searchInput = document.getElementById('matchSearchInput');
+            var statusFilter = document.getElementById('matchStatusFilter');
+            var rows = document.querySelectorAll('#matchesTable tbody tr');
+
+            function filterMatches() {
+                var q = (searchInput.value || '').trim().toLowerCase();
+                var st = statusFilter.value;
+                rows.forEach(function (row) {
+                    var okSearch = !q || row.dataset.search.indexOf(q) !== -1;
+                    var okStatus = !st || row.dataset.status === st;
+                    row.style.display = (okSearch && okStatus) ? '' : 'none';
+                });
+            }
+
+            if (searchInput) searchInput.addEventListener('input', filterMatches);
+            if (statusFilter) statusFilter.addEventListener('change', filterMatches);
+
+            document.querySelectorAll('.js-edit-match').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('editMatchId').value = btn.dataset.id;
+                    document.getElementById('editOpponent').value = btn.dataset.opponent;
+                    document.getElementById('editMatchDate').value = btn.dataset.date;
+                    document.getElementById('editStadium').value = btn.dataset.stadium;
+                    document.getElementById('editCompetition').value = btn.dataset.competition || '';
+                    document.getElementById('editStatus').value = btn.dataset.status || 'Sắp diễn ra';
+                    document.getElementById('editScore').value = btn.dataset.score || '';
+                    $('#editMatchModal').modal('show');
+                });
+            });
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <text>$('#createMatchModal').modal('show');</text>
+            }
+        })();
+    </script>
+}

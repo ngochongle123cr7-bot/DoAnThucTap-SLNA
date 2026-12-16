@@ -117,6 +117,10 @@
                             <span class="icon-user mr-1"></span> @User.Identity.Name
                         </a>
                         <ul class="dropdown">
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li><a asp-controller="Admin" asp-action="Index"><span class="icon-dashboard mr-2 text-warning"></span> Trang Quản Trị</a></li>
+                            }
                             <li><a asp-controller="Account" asp-action="Profile"><span class="icon-user mr-2"></span> Hồ Sơ Cá Nhân</a></li>
                             <li><a asp-controller="Account" asp-action="Logout"><span class="icon-sign-out mr-2 text-danger"></span> Đăng Xuất</a></li>
                         </ul>

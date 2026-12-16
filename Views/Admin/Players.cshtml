@@ -1,68 +1,332 @@
 @model AdminPlayersViewModel
 @{
-    ViewData["Title"] = "Quản lý cầu thủ";
+    ViewData["Title"] = "Quản lý cầu thủ & chỉ số";
+    var fallbackImage = Url.Content("~/images/LogoSLNA.png");
 }
 
-<h1 class="admin-page-title">Quản lý cầu thủ</h1>
-<p class="admin-page-subtitle">Cập nhật đội hình SLNA FC và thông tin cầu thủ.</p>
-
-<section class="card border-0 shadow-sm mb-4">
-    <div class="card-body p-4">
-        <h2 class="h5 mb-3">Thêm cầu thủ</h2>
-        <form asp-action="SavePlayer" method="post">
-            @Html.AntiForgeryToken()
-            <div asp-validation-summary="All" class="text-danger mb-3"></div>
-            <div class="form-row">
-                <div class="form-group col-md-3"><label>Họ tên</label><input asp-for="NewPlayer.FullName" name="FullName" class="form-control" required maxlength="100" /></div>
-                <div class="form-group col-md-2"><label>Vị trí</label><input asp-for="NewPlayer.Position" name="Position" class="form-control" required maxlength="50" /></div>
-                <div class="form-group col-md-2"><label>Số áo</label><input asp-for="NewPlayer.JerseyNumber" name="JerseyNumber" type="number" min="1" max="99" class="form-control" required /></div>
-                <div class="form-group col-md-2"><label>Ngày sinh</label><input name="DateOfBirth" type="date" class="form-control" /></div>
-                <div class="form-group col-md-3"><label>Ảnh URL</label><input name="ImageUrl" class="form-control" maxlength="255" /></div>
-                <div class="form-group col-md-12"><label>Tiểu sử</label><textarea name="Biography" class="form-control" rows="2"></textarea></div>
-            </div>
-            <button class="btn btn-primary" type="submit">Thêm cầu thủ</button>
-        </form>
+<div class="admin-page-header">
+    <div>
+        <div class="admin-eyebrow">CLB &amp; THI ĐẤU · ĐỘI HÌNH</div>
+        <h1 class="admin-page-title">Quản lý cầu thủ &amp; Chỉ số</h1>
+        <p class="admin-page-subtitle">Cập nhật danh sách đội hình SLNA FC, ảnh đại diện và thống kê thi đấu theo mùa giải.</p>
     </div>
-</section>
+    <button type="button" class="btn btn-slna-gold" data-toggle="modal" data-target="#createPlayerModal">
+        <span class="icon-plus mr-1"></span> Thêm cầu thủ
+    </button>
+</div>
 
-<section class="card border-0 shadow-sm">
-    <div class="card-body p-4">
-        <h2 class="h5 mb-3">Danh sách cầu thủ (@Model.Players.Count)</h2>
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead><tr><th>Họ tên</th><th>Vị trí</th><th>Số áo</th><th>Ngày sinh</th><th>Ảnh URL</th><th></th></tr></thead>
-                <tbody>
-                @foreach (var player in Model.Players)
-                {
-                    <tr>
-                        <td colspan="6">
-                            <form asp-action="SavePlayer" method="post" class="admin-player-form">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="PlayerId" value="@player.PlayerId" />
-                                <div class="admin-player-grid">
-                                    <input name="FullName" value="@player.FullName" class="form-control" required maxlength="100" aria-label="Họ tên" />
-                                    <input name="Position" value="@player.Position" class="form-control" required maxlength="50" aria-label="Vị trí" />
-                                    <input name="JerseyNumber" value="@player.JerseyNumber" type="number" min="1" max="99" class="form-control" required aria-label="Số áo" />
-                                    <input name="DateOfBirth" value="@player.DateOfBirth?.ToString("yyyy-MM-dd")" type="date" class="form-control" aria-label="Ngày sinh" />
-                                    <input name="ImageUrl" value="@player.ImageUrl" class="form-control" maxlength="255" aria-label="Ảnh URL" />
-                                    <button class="btn btn-sm btn-primary">Lưu</button>
-                                </div>
-                                <textarea name="Biography" class="form-control mt-2" rows="1" placeholder="Tiểu sử">@player.Biography</textarea>
-                            </form>
-                            <form asp-action="DeletePlayer" method="post" class="text-right mt-2 mb-2" onsubmit="return confirm('Xóa cầu thủ @player.FullName?');">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="id" value="@player.PlayerId" />
-                                <button class="btn btn-sm btn-outline-danger">Xóa cầu thủ</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-                </tbody>
-            </table>
+<section class="slna-card">
+    <div class="slna-card-header">
+        <h2><span class="icon-futbol-o mr-2 slna-text-blue"></span>Đội hình SLNA FC (@Model.Players.Count cầu thủ)</h2>
+        <div class="slna-search-bar">
+            <input type="text" id="playerSearchInput" class="form-control" style="min-width:220px;" placeholder="Tìm tên, số áo, vị trí..." />
+            <select id="playerPosFilter" class="form-control">
+                <option value="">Tất cả vị trí</option>
+                <option value="Thủ môn">Thủ môn</option>
+                <option value="Hậu vệ">Hậu vệ</option>
+                <option value="Tiền vệ">Tiền vệ</option>
+                <option value="Tiền đạo">Tiền đạo</option>
+            </select>
         </div>
     </div>
+    <div class="slna-card-body p-0">
+        @if (Model.Players.Count == 0)
+        {
+            <div class="p-4 text-muted">Chưa có cầu thủ nào trong đội hình.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table slna-table" id="playersTable">
+                    <thead>
+                        <tr>
+                            <th>Số áo</th>
+                            <th>Cầu thủ</th>
+                            <th>Vị trí</th>
+                            <th>Ngày sinh</th>
+                            <th>Thống kê mùa giải</th>
+                            <th class="text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var player in Model.Players)
+                        {
+                            var imgInfo = PlayerImageCatalog.Resolve(player, fallbackImage);
+                            var latestStat = player.PlayerStats.OrderByDescending(s => s.Season).FirstOrDefault();
+                            <tr data-search="@($"{player.FullName} {player.Position} {player.JerseyNumber}".ToLowerInvariant())" data-pos="@player.Position">
+                                <td><span class="slna-jersey-pill">#@player.JerseyNumber</span></td>
+                                <td>
+                                    <div class="d-flex align-items-center" style="gap: 12px;">
+                                        <img src="@imgInfo.Url" data-fallback="@fallbackImage" onerror="this.onerror=null;this.src=this.dataset.fallback;" alt="@player.FullName" class="slna-thumb-preview" />
+                                        <div>
+                                            <strong style="color:#0c2468;">@player.FullName</strong>
+                                            @if (!string.IsNullOrWhiteSpace(player.Biography))
+                                            {
+                                                <div class="small text-muted text-truncate" style="max-width:260px;">@player.Biography</div>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="slna-badge slna-badge--green">@player.Position</span></td>
+                                <td>@(player.DateOfBirth?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                <td>
+                                    @if (latestStat is not null)
+                                    {
+                                        <span class="slna-badge slna-badge--gold">
+                                            @latestStat.Season: @(latestStat.Appearances ?? 0) trận · @(latestStat.Goals ?? 0) bàn · @(latestStat.Assists ?? 0) KT
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Chưa có chỉ số</span>
+                                    }
+                                    @if (player.PlayerStats.Count > 0)
+                                    {
+                                        <div class="mt-1">
+                                            @foreach (var st in player.PlayerStats.OrderByDescending(s => s.Season))
+                                            {
+                                                <span class="badge badge-light border mr-1 mb-1">
+                                                    @st.Season (@(st.Goals ?? 0)G/@(st.Assists ?? 0)A)
+                                                    <form asp-action="DeletePlayerStat" method="post" class="d-inline ml-1" onsubmit="return confirm('Xóa thống kê mùa @st.Season?');">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@st.StatId" />
+                                                        <button type="submit" class="btn btn-link p-0 text-danger" style="font-size:.75rem;line-height:1;" title="Xóa chỉ số">&times;</button>
+                                                    </form>
+                                                </span>
+                                            }
+                                        </div>
+                                    }
+                                </td>
+                                <td class="text-right text-nowrap">
+                                    <button type="button"
+                                            class="btn btn-sm btn-slna-gold mr-1 js-add-stat"
+                                            data-playerid="@player.PlayerId"
+                                            data-playername="@player.FullName"
+                                            title="Thêm chỉ số mùa giải">
+                                        <span class="icon-bar-chart mr-1"></span>Chỉ số
+                                    </button>
+                                    <button type="button"
+                                            class="btn btn-sm btn-slna-green mr-1 js-edit-player"
+                                            data-id="@player.PlayerId"
+                                            data-name="@player.FullName"
+                                            data-pos="@player.Position"
+                                            data-jersey="@player.JerseyNumber"
+                                            data-dob="@player.DateOfBirth?.ToString("yyyy-MM-dd")"
+                                            data-img="@player.ImageUrl"
+                                            data-bio="@player.Biography">
+                                        <span class="icon-pencil mr-1"></span>Sửa
+                                    </button>
+                                    <form asp-action="DeletePlayer" method="post" class="d-inline" onsubmit="return confirm('Xóa cầu thủ @player.FullName?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@player.PlayerId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><span class="icon-trash-o"></span></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
 </section>
-<style>
-    .admin-player-form { min-width: 760px; }
-    .admin-player-grid { display: grid; grid-template-columns: 1.4fr 1fr .6fr 1fr 1.5fr auto; gap: 8px; }
-</style>
+
+<!-- Modal Thêm cầu thủ -->
+<div class="modal fade slna-modal" id="createPlayerModal" tabindex="-1" role="dialog" aria-labelledby="createPlayerLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="createPlayerLabel"><span class="icon-user-plus mr-2"></span>Thêm cầu thủ mới</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SavePlayer" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body p-4">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Họ tên *</label>
+                            <input asp-for="NewPlayer.FullName" name="FullName" class="form-control" required maxlength="100" />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Vị trí *</label>
+                            <input asp-for="NewPlayer.Position" name="Position" class="form-control" required maxlength="50" list="positionList" />
+                            <datalist id="positionList">
+                                <option value="Thủ môn"></option>
+                                <option value="Hậu vệ"></option>
+                                <option value="Tiền vệ"></option>
+                                <option value="Tiền đạo"></option>
+                            </datalist>
+                        </div>
+                        <div class="form-group col-md-2">
+                            <label>Số áo *</label>
+                            <input asp-for="NewPlayer.JerseyNumber" name="JerseyNumber" type="number" min="1" max="99" class="form-control" required />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Ngày sinh</label>
+                            <input name="DateOfBirth" type="date" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-8">
+                            <label>Ảnh URL</label>
+                            <input name="ImageUrl" class="form-control" maxlength="255" placeholder="/images/players/..." />
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label>Tiểu sử</label>
+                            <textarea name="Biography" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Thêm cầu thủ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sửa cầu thủ -->
+<div class="modal fade slna-modal" id="editPlayerModal" tabindex="-1" role="dialog" aria-labelledby="editPlayerLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="editPlayerLabel"><span class="icon-pencil mr-2"></span>Cập nhật cầu thủ</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SavePlayer" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="PlayerId" id="editPlayerId" />
+                <div class="modal-body p-4">
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Họ tên *</label>
+                            <input name="FullName" id="editPlayerName" class="form-control" required maxlength="100" />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Vị trí *</label>
+                            <input name="Position" id="editPlayerPos" class="form-control" required maxlength="50" list="positionList" />
+                        </div>
+                        <div class="form-group col-md-2">
+                            <label>Số áo *</label>
+                            <input name="JerseyNumber" id="editPlayerJersey" type="number" min="1" max="99" class="form-control" required />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Ngày sinh</label>
+                            <input name="DateOfBirth" id="editPlayerDob" type="date" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-8">
+                            <label>Ảnh URL</label>
+                            <input name="ImageUrl" id="editPlayerImg" class="form-control" maxlength="255" />
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label>Tiểu sử</label>
+                            <textarea name="Biography" id="editPlayerBio" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thêm thống kê mùa giải -->
+<div class="modal fade slna-modal" id="playerStatModal" tabindex="-1" role="dialog" aria-labelledby="playerStatLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="playerStatLabel"><span class="icon-bar-chart mr-2"></span>Thêm chỉ số mùa giải</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SavePlayerStat" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="PlayerId" id="statPlayerId" />
+                <div class="modal-body p-4">
+                    <p class="mb-3">Cầu thủ: <strong id="statPlayerName" class="slna-text-blue"></strong></p>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Mùa giải *</label>
+                            <input name="Season" class="form-control" value="2025/2026" required maxlength="20" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Số trận ra sân</label>
+                            <input name="Appearances" type="number" min="0" value="0" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Bàn thắng</label>
+                            <input name="Goals" type="number" min="0" value="0" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Kiến tạo</label>
+                            <input name="Assists" type="number" min="0" value="0" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Thẻ vàng</label>
+                            <input name="YellowCards" type="number" min="0" value="0" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Thẻ đỏ</label>
+                            <input name="RedCards" type="number" min="0" value="0" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Lưu chỉ số</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var searchInput = document.getElementById('playerSearchInput');
+            var posFilter = document.getElementById('playerPosFilter');
+            var rows = document.querySelectorAll('#playersTable tbody tr');
+
+            function filterPlayers() {
+                var q = (searchInput.value || '').trim().toLowerCase();
+                var pos = (posFilter.value || '').toLowerCase();
+                rows.forEach(function (row) {
+                    var okSearch = !q || row.dataset.search.indexOf(q) !== -1;
+                    var okPos = !pos || (row.dataset.pos || '').toLowerCase().indexOf(pos) !== -1;
+                    row.style.display = (okSearch && okPos) ? '' : 'none';
+                });
+            }
+
+            if (searchInput) searchInput.addEventListener('input', filterPlayers);
+            if (posFilter) posFilter.addEventListener('change', filterPlayers);
+
+            document.querySelectorAll('.js-edit-player').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('editPlayerId').value = btn.dataset.id;
+                    document.getElementById('editPlayerName').value = btn.dataset.name;
+                    document.getElementById('editPlayerPos').value = btn.dataset.pos;
+                    document.getElementById('editPlayerJersey').value = btn.dataset.jersey;
+                    document.getElementById('editPlayerDob').value = btn.dataset.dob || '';
+                    document.getElementById('editPlayerImg').value = btn.dataset.img || '';
+                    document.getElementById('editPlayerBio').value = btn.dataset.bio || '';
+                    $('#editPlayerModal').modal('show');
+                });
+            });
+
+            document.querySelectorAll('.js-add-stat').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('statPlayerId').value = btn.dataset.playerid;
+                    document.getElementById('statPlayerName').textContent = btn.dataset.playername;
+                    $('#playerStatModal').modal('show');
+                });
+            });
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <text>$('#createPlayerModal').modal('show');</text>
+            }
+        })();
+    </script>
+}

@@ -1,137 +1,418 @@
 @model AdminTicketsViewModel
 @{
-    ViewData["Title"] = "Quản lý vé và đặt vé";
+    ViewData["Title"] = "Quản lý vé & đặt vé";
+    var availableCount = Model.Tickets.Count(t => t.Status == null || t.Status == "Available");
+    var soldCount = Model.Tickets.Count - availableCount;
 }
 
-<h1 class="admin-page-title">Vé &amp; đặt vé</h1>
-<p class="admin-page-subtitle">Quản lý vé theo trận, cập nhật trạng thái thanh toán và xử lý lượt đặt.</p>
+<div class="admin-page-header">
+    <div>
+        <div class="admin-eyebrow">CLB &amp; THI ĐẤU · SÂN VẬN ĐỘNG VINH</div>
+        <h1 class="admin-page-title">Vé &amp; Đặt vé</h1>
+        <p class="admin-page-subtitle">Phát hành vé đơn lẻ hoặc hàng loạt theo khán đài, kiểm soát lượt đặt và thanh toán.</p>
+    </div>
+    <div class="d-flex flex-wrap" style="gap: 10px;">
+        <button type="button" class="btn btn-slna-green" data-toggle="modal" data-target="#bulkTicketModal">
+            <span class="icon-th mr-1"></span> Phát hành hàng loạt
+        </button>
+        <button type="button" class="btn btn-slna-gold" data-toggle="modal" data-target="#createTicketModal">
+            <span class="icon-plus mr-1"></span> Thêm vé lẻ
+        </button>
+    </div>
+</div>
 
-<section class="card border-0 shadow-sm mb-4">
-    <div class="card-body p-4">
-        <h2 class="h5 mb-3">Thêm vé</h2>
-        <form asp-action="SaveTicket" method="post">
-            @Html.AntiForgeryToken()
-            <div asp-validation-summary="All" class="text-danger mb-3"></div>
-            <div class="form-row">
-                <div class="form-group col-md-4">
-                    <label>Trận đấu</label>
-                    <select name="MatchId" class="form-control" required>
-                        <option value="">Chọn trận đấu</option>
+<div class="row mb-4">
+    <div class="col-md-4 mb-3 mb-md-0">
+        <div class="slna-stat-card slna-stat-card--green">
+            <span class="slna-stat-label">Vé khả dụng (trong danh sách)</span>
+            <strong class="slna-stat-value">@availableCount</strong>
+            <span class="slna-stat-icon"><span class="icon-ticket"></span></span>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3 mb-md-0">
+        <div class="slna-stat-card slna-stat-card--gold">
+            <span class="slna-stat-label">Vé đã bán / giữ chỗ</span>
+            <strong class="slna-stat-value">@soldCount</strong>
+            <span class="slna-stat-icon"><span class="icon-check-circle"></span></span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="slna-stat-card slna-stat-card--green">
+            <span class="slna-stat-label">Tổng lượt đặt vé</span>
+            <strong class="slna-stat-value">@Model.Bookings.Count</strong>
+            <span class="slna-stat-icon"><span class="icon-credit-card"></span></span>
+        </div>
+    </div>
+</div>
+
+<ul class="nav nav-tabs slna-tabs mb-3" id="ticketAdminTabs" role="tablist">
+    <li class="nav-item">
+        <a class="nav-link active" id="tickets-tab" data-toggle="tab" href="#ticketsPane" role="tab">
+            <span class="icon-ticket mr-1"></span> Danh sách vé (@Model.Tickets.Count)
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" id="bookings-tab" data-toggle="tab" href="#bookingsPane" role="tab">
+            <span class="icon-credit-card mr-1"></span> Lượt đặt vé (@Model.Bookings.Count)
+        </a>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="ticketsPane" role="tabpanel">
+        <section class="slna-card">
+            <div class="slna-card-header">
+                <h2>Kho vé theo trận đấu</h2>
+                <div class="slna-search-bar">
+                    <select id="ticketMatchFilter" class="form-control">
+                        <option value="">Tất cả trận đấu</option>
                         @foreach (var match in Model.Matches)
                         {
-                            <option value="@match.MatchId">@match.MatchDate.ToString("dd/MM/yyyy HH:mm") · SLNA - @match.OpponentTeam</option>
+                            <option value="@match.MatchId">SLNA vs @match.OpponentTeam (@match.MatchDate.ToString("dd/MM/yy"))</option>
                         }
                     </select>
+                    <select id="ticketStatusFilter" class="form-control">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="Available">Available</option>
+                        <option value="Sold">Sold</option>
+                        <option value="Sold-Demo">Sold-Demo</option>
+                    </select>
+                    <input type="text" id="ticketSearchInput" class="form-control" placeholder="Tìm khu, số ghế..." />
                 </div>
-                <div class="form-group col-md-2"><label>Khu</label><input name="SeatZone" class="form-control" required maxlength="50" /></div>
-                <div class="form-group col-md-2"><label>Số ghế</label><input name="SeatNumber" class="form-control" required maxlength="20" /></div>
-                <div class="form-group col-md-2"><label>Giá (đ)</label><input name="Price" type="number" min="0.01" step="0.01" class="form-control" required /></div>
-                <div class="form-group col-md-2"><label>Trạng thái</label><select name="Status" class="form-control"><option>Available</option><option>Sold</option><option>Sold-Demo</option></select></div>
             </div>
-            <button class="btn btn-primary" type="submit">Thêm vé</button>
-        </form>
-    </div>
-</section>
-
-<section class="card border-0 shadow-sm mb-4">
-    <div class="card-body p-4">
-        <h2 class="h5 mb-3">Danh sách vé (@Model.Tickets.Count)</h2>
-        @if (Model.Tickets.Count == 300)
-        {
-            <p class="text-muted small">Đang hiển thị tối đa 300 vé gần nhất theo lịch trận.</p>
-        }
-        @if (Model.Tickets.Count == 0)
-        {
-            <p class="text-muted mb-0">Chưa có vé nào. Hãy thêm trận đấu trước khi tạo vé.</p>
-        }
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead><tr><th>Trận</th><th>Khu</th><th>Ghế</th><th>Giá</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-                <tbody>
-                @foreach (var ticket in Model.Tickets)
+            <div class="slna-card-body p-0">
+                @if (Model.Tickets.Count == 300)
                 {
-                    <tr>
-                        <td colspan="6">
-                            <div class="admin-ticket-grid">
-                                <form asp-action="SaveTicket" method="post" class="admin-ticket-edit">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="TicketId" value="@ticket.TicketId" />
-                                    <select name="MatchId" class="form-control" required>
-                                        @foreach (var match in Model.Matches)
-                                        {
-                                            <option value="@match.MatchId" selected="@(match.MatchId == ticket.MatchId)">@match.MatchDate.ToString("dd/MM/yy") · @match.OpponentTeam</option>
-                                        }
-                                    </select>
-                                    <input name="SeatZone" value="@ticket.SeatZone" class="form-control" required maxlength="50" aria-label="Khu" />
-                                    <input name="SeatNumber" value="@ticket.SeatNumber" class="form-control" required maxlength="20" aria-label="Số ghế" />
-                                    <input name="Price" value="@ticket.Price" type="number" min="0.01" step="0.01" class="form-control" required aria-label="Giá" />
-                                    <select name="Status" class="form-control">
-                                        <option value="Available" selected="@(ticket.Status == "Available" || ticket.Status == null)">Available</option>
-                                        <option value="Sold" selected="@(ticket.Status == "Sold")">Sold</option>
-                                        <option value="Sold-Demo" selected="@(ticket.Status == "Sold-Demo")">Sold-Demo</option>
-                                    </select>
-                                    <button class="btn btn-sm btn-primary">Lưu</button>
-                                </form>
-                                <form asp-action="DeleteTicket" method="post" onsubmit="return confirm('Xóa vé @ticket.SeatZone - @ticket.SeatNumber?');">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@ticket.TicketId" />
-                                    <button class="btn btn-sm btn-outline-danger">Xóa</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
+                    <div class="px-4 pt-3 small text-muted">Đang hiển thị tối đa 300 vé gần nhất theo lịch trận.</div>
                 }
-                </tbody>
-            </table>
+                @if (Model.Tickets.Count == 0)
+                {
+                    <div class="p-4 text-muted">Chưa có vé nào. Hãy tạo trận đấu trước rồi phát hành vé.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table slna-table" id="ticketsTable">
+                            <thead>
+                                <tr>
+                                    <th>Trận đấu</th>
+                                    <th>Khán đài / Khu</th>
+                                    <th>Số ghế</th>
+                                    <th>Giá vé</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var ticket in Model.Tickets)
+                                {
+                                    var st = ticket.Status ?? "Available";
+                                    var badge = st == "Available" ? "slna-badge--green" : st == "Sold" ? "slna-badge--gold" : "slna-badge--muted";
+                                    <tr data-match="@ticket.MatchId" data-status="@st" data-search="@($"{ticket.SeatZone} {ticket.SeatNumber} {ticket.Match?.OpponentTeam}".ToLowerInvariant())">
+                                        <td>
+                                            <strong>SLNA vs @(ticket.Match?.OpponentTeam ?? "—")</strong>
+                                            <div class="small text-muted">@(ticket.Match?.MatchDate.ToString("dd/MM/yyyy HH:mm") ?? "")</div>
+                                        </td>
+                                        <td>@ticket.SeatZone</td>
+                                        <td><span class="slna-jersey-pill">@ticket.SeatNumber</span></td>
+                                        <td><strong>@ticket.Price.ToString("N0") đ</strong></td>
+                                        <td><span class="slna-badge @badge">@st</span></td>
+                                        <td class="text-right text-nowrap">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-slna-green mr-1 js-edit-ticket"
+                                                    data-id="@ticket.TicketId"
+                                                    data-matchid="@ticket.MatchId"
+                                                    data-zone="@ticket.SeatZone"
+                                                    data-seat="@ticket.SeatNumber"
+                                                    data-price="@ticket.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                                    data-status="@st">
+                                                <span class="icon-pencil mr-1"></span>Sửa
+                                            </button>
+                                            <form asp-action="DeleteTicket" method="post" class="d-inline" onsubmit="return confirm('Xóa vé @ticket.SeatZone - @ticket.SeatNumber?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@ticket.TicketId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"><span class="icon-trash-o"></span></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="tab-pane fade" id="bookingsPane" role="tabpanel">
+        <section class="slna-card">
+            <div class="slna-card-header">
+                <h2>Lượt đặt vé (@Model.Bookings.Count)</h2>
+            </div>
+            <div class="slna-card-body p-0">
+                @if (Model.Bookings.Count == 0)
+                {
+                    <div class="p-4 text-muted">Chưa có lượt đặt vé nào.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table slna-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Khách hàng</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Số vé</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Thanh toán</th>
+                                    <th class="text-right">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var booking in Model.Bookings)
+                                {
+                                    <tr>
+                                        <td><strong>#@booking.BookingId</strong></td>
+                                        <td>
+                                            <strong>@booking.CustomerName</strong>
+                                            <div class="small text-muted">@booking.CustomerPhone</div>
+                                        </td>
+                                        <td>@(booking.BookingDate?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                                        <td><span class="slna-badge slna-badge--green">@booking.TicketCount vé</span></td>
+                                        <td><strong>@booking.TotalAmount.ToString("N0") đ</strong></td>
+                                        <td>
+                                            <form asp-action="UpdateBooking" method="post" class="d-flex align-items-center" style="gap:6px;">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="BookingId" value="@booking.BookingId" />
+                                                <select name="PaymentStatus" class="form-control form-control-sm" style="min-width:120px;">
+                                                    <option value="Pending" selected="@(booking.PaymentStatus == "Pending")">Pending</option>
+                                                    <option value="Paid" selected="@(booking.PaymentStatus == "Paid")">Paid</option>
+                                                    <option value="Cancelled" selected="@(booking.PaymentStatus == "Cancelled")">Cancelled</option>
+                                                    <option value="Refunded" selected="@(booking.PaymentStatus == "Refunded")">Refunded</option>
+                                                </select>
+                                                <button class="btn btn-sm btn-slna-gold">Lưu</button>
+                                            </form>
+                                        </td>
+                                        <td class="text-right">
+                                            <form asp-action="DeleteBooking" method="post" onsubmit="return confirm('Xóa lượt đặt vé #@booking.BookingId? Vé liên quan sẽ được giải phóng nếu không còn lượt đặt khác.');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@booking.BookingId" />
+                                                <button class="btn btn-sm btn-outline-danger"><span class="icon-trash-o"></span></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- Modal Thêm vé lẻ -->
+<div class="modal fade slna-modal" id="createTicketModal" tabindex="-1" role="dialog" aria-labelledby="createTicketLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="createTicketLabel"><span class="icon-ticket mr-2"></span>Thêm vé mới</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SaveTicket" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body p-4">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    <div class="form-group">
+                        <label>Trận đấu *</label>
+                        <select name="MatchId" class="form-control" required>
+                            <option value="">Chọn trận đấu</option>
+                            @foreach (var match in Model.Matches)
+                            {
+                                <option value="@match.MatchId">@match.MatchDate.ToString("dd/MM/yyyy HH:mm") · SLNA - @match.OpponentTeam</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Khu / Khán đài *</label>
+                            <input name="SeatZone" class="form-control" required maxlength="50" placeholder="VD: Khán đài A" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Số ghế *</label>
+                            <input name="SeatNumber" class="form-control" required maxlength="20" placeholder="VD: A01" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Giá vé (đ) *</label>
+                            <input name="Price" type="number" min="0.01" step="0.01" class="form-control" required value="100000" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Trạng thái</label>
+                            <select name="Status" class="form-control">
+                                <option value="Available">Available</option>
+                                <option value="Sold">Sold</option>
+                                <option value="Sold-Demo">Sold-Demo</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Thêm vé</button>
+                </div>
+            </form>
         </div>
     </div>
-</section>
+</div>
 
-<section class="card border-0 shadow-sm">
-    <div class="card-body p-4">
-        <h2 class="h5 mb-3">Đặt vé (@Model.Bookings.Count)</h2>
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead><tr><th>Mã</th><th>Khách hàng</th><th>Ngày đặt</th><th>Vé</th><th>Tổng tiền</th><th>Thanh toán</th><th></th></tr></thead>
-                <tbody>
-                @foreach (var booking in Model.Bookings)
-                {
-                    <tr>
-                        <td>@booking.BookingId</td>
-                        <td>@booking.CustomerName<br /><small class="text-muted">@booking.CustomerPhone</small></td>
-                        <td>@(booking.BookingDate?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
-                        <td>@booking.TicketCount</td>
-                        <td>@booking.TotalAmount.ToString("N0") đ</td>
-                        <td>
-                            <form asp-action="UpdateBooking" method="post" class="d-flex">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="BookingId" value="@booking.BookingId" />
-                                <select name="PaymentStatus" class="form-control form-control-sm mr-1">
-                                    <option value="Pending" selected="@(booking.PaymentStatus == "Pending")">Pending</option>
-                                    <option value="Paid" selected="@(booking.PaymentStatus == "Paid")">Paid</option>
-                                    <option value="Cancelled" selected="@(booking.PaymentStatus == "Cancelled")">Cancelled</option>
-                                    <option value="Refunded" selected="@(booking.PaymentStatus == "Refunded")">Refunded</option>
-                                </select>
-                                <button class="btn btn-sm btn-primary">Lưu</button>
-                            </form>
-                        </td>
-                        <td>
-                            <form asp-action="DeleteBooking" method="post" onsubmit="return confirm('Xóa lượt đặt vé #@booking.BookingId? Vé liên quan sẽ được giải phóng nếu không còn lượt đặt khác.');">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="id" value="@booking.BookingId" />
-                                <button class="btn btn-sm btn-outline-danger">Xóa</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-                </tbody>
-            </table>
+<!-- Modal Phát hành vé hàng loạt -->
+<div class="modal fade slna-modal" id="bulkTicketModal" tabindex="-1" role="dialog" aria-labelledby="bulkTicketLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="bulkTicketLabel"><span class="icon-th mr-2"></span>Phát hành vé hàng loạt</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="GenerateTickets" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body p-4">
+                    <div class="form-group">
+                        <label>Trận đấu *</label>
+                        <select name="MatchId" class="form-control" required>
+                            <option value="">Chọn trận đấu</option>
+                            @foreach (var match in Model.Matches)
+                            {
+                                <option value="@match.MatchId">@match.MatchDate.ToString("dd/MM/yyyy HH:mm") · SLNA - @match.OpponentTeam</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Khán đài / Khu *</label>
+                            <input name="SeatZone" class="form-control" value="Khán đài A" required maxlength="50" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Tiền tố ghế *</label>
+                            <input name="Prefix" class="form-control" value="A" required maxlength="10" />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Từ số *</label>
+                            <input name="StartNumber" type="number" min="1" max="500" value="1" class="form-control" required />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Số lượng *</label>
+                            <input name="Quantity" type="number" min="1" max="500" value="20" class="form-control" required />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Giá mỗi vé (đ) *</label>
+                            <input name="Price" type="number" min="0.01" step="0.01" value="120000" class="form-control" required />
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-0">Hệ thống tự động bỏ qua các số ghế đã tồn tại trong cùng trận và khu.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Phát hành ngay</button>
+                </div>
+            </form>
         </div>
     </div>
-</section>
+</div>
 
-<style>
-    .admin-ticket-grid { display: grid; grid-template-columns: 2fr .8fr .8fr .9fr .9fr auto auto; gap: 8px; min-width: 820px; }
-    .admin-ticket-edit { display: contents; }
-    @@media (max-width: 600px) { .admin-ticket-grid { grid-template-columns: 1fr 1fr; } }
-</style>
+<!-- Modal Sửa vé -->
+<div class="modal fade slna-modal" id="editTicketModal" tabindex="-1" role="dialog" aria-labelledby="editTicketLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="editTicketLabel"><span class="icon-pencil mr-2"></span>Cập nhật vé</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SaveTicket" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="TicketId" id="editTicketId" />
+                <div class="modal-body p-4">
+                    <div class="form-group">
+                        <label>Trận đấu *</label>
+                        <select name="MatchId" id="editTicketMatchId" class="form-control" required>
+                            @foreach (var match in Model.Matches)
+                            {
+                                <option value="@match.MatchId">@match.MatchDate.ToString("dd/MM/yyyy HH:mm") · SLNA - @match.OpponentTeam</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Khu *</label>
+                            <input name="SeatZone" id="editTicketZone" class="form-control" required maxlength="50" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Số ghế *</label>
+                            <input name="SeatNumber" id="editTicketSeat" class="form-control" required maxlength="20" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Giá (đ) *</label>
+                            <input name="Price" id="editTicketPrice" type="number" min="0.01" step="0.01" class="form-control" required />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Trạng thái</label>
+                            <select name="Status" id="editTicketStatus" class="form-control">
+                                <option value="Available">Available</option>
+                                <option value="Sold">Sold</option>
+                                <option value="Sold-Demo">Sold-Demo</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var matchFilter = document.getElementById('ticketMatchFilter');
+            var statusFilter = document.getElementById('ticketStatusFilter');
+            var searchInput = document.getElementById('ticketSearchInput');
+            var rows = document.querySelectorAll('#ticketsTable tbody tr');
+
+            function filterTickets() {
+                var m = matchFilter ? matchFilter.value : '';
+                var st = statusFilter ? statusFilter.value : '';
+                var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+                rows.forEach(function (row) {
+                    var okM = !m || row.dataset.match === m;
+                    var okS = !st || row.dataset.status === st;
+                    var okQ = !q || row.dataset.search.indexOf(q) !== -1;
+                    row.style.display = (okM && okS && okQ) ? '' : 'none';
+                });
+            }
+
+            if (matchFilter) matchFilter.addEventListener('change', filterTickets);
+            if (statusFilter) statusFilter.addEventListener('change', filterTickets);
+            if (searchInput) searchInput.addEventListener('input', filterTickets);
+
+            document.querySelectorAll('.js-edit-ticket').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('editTicketId').value = btn.dataset.id;
+                    document.getElementById('editTicketMatchId').value = btn.dataset.matchid;
+                    document.getElementById('editTicketZone').value = btn.dataset.zone;
+                    document.getElementById('editTicketSeat').value = btn.dataset.seat;
+                    document.getElementById('editTicketPrice').value = btn.dataset.price;
+                    document.getElementById('editTicketStatus').value = btn.dataset.status;
+                    $('#editTicketModal').modal('show');
+                });
+            });
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <text>$('#createTicketModal').modal('show');</text>
+            }
+        })();
+    </script>
+}

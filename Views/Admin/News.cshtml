@@ -1,0 +1,357 @@
+@model AdminNewsViewModel
+@{
+    ViewData["Title"] = "Quản lý tin tức & danh mục";
+    var fallbackImg = Url.Content("~/images/img_1.jpg");
+}
+
+<div class="admin-page-header">
+    <div>
+        <div class="admin-eyebrow">TRUYỀN THÔNG · TIN TỨC CLB</div>
+        <h1 class="admin-page-title">Tin tức &amp; Danh mục</h1>
+        <p class="admin-page-subtitle">Biên tập tin tức Sông Lam Nghệ An, quản lý chuyên mục và trạng thái xuất bản.</p>
+    </div>
+    <div class="d-flex flex-wrap" style="gap: 10px;">
+        <button type="button" class="btn btn-slna-green" data-toggle="modal" data-target="#createCategoryModal">
+            <span class="icon-tag mr-1"></span> Thêm danh mục
+        </button>
+        <button type="button" class="btn btn-slna-gold" data-toggle="modal" data-target="#createBlogModal">
+            <span class="icon-plus mr-1"></span> Đăng bài viết
+        </button>
+    </div>
+</div>
+
+<ul class="nav nav-tabs slna-tabs mb-3" role="tablist">
+    <li class="nav-item">
+        <a class="nav-link active" data-toggle="tab" href="#blogsPane" role="tab">
+            <span class="icon-newspaper-o mr-1"></span> Bài viết (@Model.Blogs.Count)
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-toggle="tab" href="#categoriesPane" role="tab">
+            <span class="icon-tags mr-1"></span> Danh mục (@Model.Categories.Count)
+        </a>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="blogsPane" role="tabpanel">
+        <section class="slna-card">
+            <div class="slna-card-header">
+                <h2>Danh sách bài viết</h2>
+                <div class="slna-search-bar">
+                    <select id="blogCategoryFilter" class="form-control">
+                        <option value="">Tất cả danh mục</option>
+                        @foreach (var cat in Model.Categories)
+                        {
+                            <option value="@cat.CategoryId">@cat.CategoryName</option>
+                        }
+                    </select>
+                    <input type="text" id="blogSearchInput" class="form-control" style="min-width:220px;" placeholder="Tìm tiêu đề, tác giả..." />
+                </div>
+            </div>
+            <div class="slna-card-body p-0">
+                @if (Model.Blogs.Count == 0)
+                {
+                    <div class="p-4 text-muted">Chưa có bài viết nào. @(Model.Categories.Count == 0 ? "Hãy tạo danh mục trước khi đăng bài." : "")</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table slna-table" id="blogsTable">
+                            <thead>
+                                <tr>
+                                    <th>Bài viết</th>
+                                    <th>Danh mục</th>
+                                    <th>Tác giả</th>
+                                    <th>Ngày đăng</th>
+                                    <th>Lượt xem</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var blog in Model.Blogs)
+                                {
+                                    var published = blog.IsPublished == true;
+                                    <tr data-cat="@blog.CategoryId" data-search="@($"{blog.Title} {blog.Author} {blog.Summary}".ToLowerInvariant())">
+                                        <td>
+                                            <div class="d-flex align-items-center" style="gap: 12px;">
+                                                <img src="@(string.IsNullOrWhiteSpace(blog.ThumbnailUrl) ? fallbackImg : blog.ThumbnailUrl)"
+                                                     data-fallback="@fallbackImg"
+                                                     onerror="this.onerror=null;this.src=this.dataset.fallback;"
+                                                     alt="@blog.Title"
+                                                     class="slna-thumb-preview" />
+                                                <div>
+                                                    <strong style="color:#0c2468;">@blog.Title</strong>
+                                                    <div class="small text-muted">/@blog.Slug</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><span class="slna-badge slna-badge--green">@(blog.Category?.CategoryName ?? "—")</span></td>
+                                        <td>@(string.IsNullOrWhiteSpace(blog.Author) ? "Ban biên tập" : blog.Author)</td>
+                                        <td>@(blog.PublishDate?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                                        <td>@(blog.IsViews ?? 0)</td>
+                                        <td>
+                                            <span class="slna-badge @(published ? "slna-badge--green" : "slna-badge--muted")">
+                                                @(published ? "Đã xuất bản" : "Bản nháp")
+                                            </span>
+                                        </td>
+                                        <td class="text-right text-nowrap">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-slna-green mr-1 js-edit-blog"
+                                                    data-id="@blog.BlogId"
+                                                    data-title="@blog.Title"
+                                                    data-slug="@blog.Slug"
+                                                    data-summary="@blog.Summary"
+                                                    data-content="@blog.Content"
+                                                    data-thumb="@blog.ThumbnailUrl"
+                                                    data-cat="@blog.CategoryId"
+                                                    data-author="@blog.Author"
+                                                    data-published="@published.ToString().ToLowerInvariant()">
+                                                <span class="icon-pencil mr-1"></span>Sửa
+                                            </button>
+                                            <form asp-action="DeleteBlog" method="post" class="d-inline" onsubmit="return confirm('Xóa bài viết này?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@blog.BlogId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"><span class="icon-trash-o"></span></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="tab-pane fade" id="categoriesPane" role="tabpanel">
+        <section class="slna-card">
+            <div class="slna-card-header">
+                <h2>Danh mục tin tức (@Model.Categories.Count)</h2>
+            </div>
+            <div class="slna-card-body p-0">
+                @if (Model.Categories.Count == 0)
+                {
+                    <div class="p-4 text-muted">Chưa có danh mục tin tức nào.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table slna-table">
+                            <thead>
+                                <tr>
+                                    <th>Thứ tự</th>
+                                    <th>Tên danh mục</th>
+                                    <th>Slug</th>
+                                    <th class="text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <tr>
+                                        <td><span class="slna-jersey-pill">@(cat.DisplayOrder ?? 0)</span></td>
+                                        <td><strong>@cat.CategoryName</strong></td>
+                                        <td><code>@cat.Slug</code></td>
+                                        <td class="text-right text-nowrap">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-slna-green mr-1 js-edit-category"
+                                                    data-id="@cat.CategoryId"
+                                                    data-name="@cat.CategoryName"
+                                                    data-slug="@cat.Slug"
+                                                    data-order="@(cat.DisplayOrder ?? 0)">
+                                                <span class="icon-pencil mr-1"></span>Sửa
+                                            </button>
+                                            <form asp-action="DeleteCategory" method="post" class="d-inline" onsubmit="return confirm('Xóa danh mục @cat.CategoryName?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@cat.CategoryId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"><span class="icon-trash-o"></span></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- Modal Thêm/Sửa Danh mục -->
+<div class="modal fade slna-modal" id="createCategoryModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="categoryModalTitle"><span class="icon-tag mr-2"></span>Danh mục tin tức</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SaveCategory" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="CategoryId" id="catIdField" />
+                <div class="modal-body p-4">
+                    <div class="form-group">
+                        <label>Tên danh mục *</label>
+                        <input name="CategoryName" id="catNameField" class="form-control" required maxlength="100" placeholder="VD: Tin Câu lạc bộ" />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-8">
+                            <label>Slug (để trống để tự tạo)</label>
+                            <input name="Slug" id="catSlugField" class="form-control" maxlength="100" placeholder="tin-cau-lac-bo" />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Thứ tự</label>
+                            <input name="DisplayOrder" id="catOrderField" type="number" value="0" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Lưu danh mục</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Đăng/Sửa Bài viết -->
+<div class="modal fade slna-modal" id="createBlogModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="blogModalTitle"><span class="icon-newspaper-o mr-2"></span>Biên tập bài viết</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SaveBlog" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="BlogId" id="blogIdField" />
+                <div class="modal-body p-4">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    <div class="form-row">
+                        <div class="form-group col-md-8">
+                            <label>Tiêu đề bài viết *</label>
+                            <input name="Title" id="blogTitleField" class="form-control" required maxlength="255" />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Danh mục *</label>
+                            <select name="CategoryId" id="blogCatField" class="form-control" required>
+                                <option value="">Chọn danh mục</option>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <option value="@cat.CategoryId">@cat.CategoryName</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Slug (để trống để tự tạo)</label>
+                            <input name="Slug" id="blogSlugField" class="form-control" maxlength="255" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Tác giả</label>
+                            <input name="Author" id="blogAuthorField" class="form-control" maxlength="100" value="@(User.Identity?.Name ?? "Ban Biên Tập SLNA")" />
+                        </div>
+                        <div class="form-group col-md-8">
+                            <label>Ảnh đại diện URL</label>
+                            <input name="ThumbnailUrl" id="blogThumbField" class="form-control" maxlength="255" placeholder="/images/img_1.jpg" />
+                        </div>
+                        <div class="form-group col-md-4 d-flex align-items-end">
+                            <label class="mb-2">
+                                <input type="checkbox" name="IsPublished" id="blogPubField" value="true" checked /> Xuất bản ngay
+                            </label>
+                            <input type="hidden" name="IsPublished" value="false" />
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label>Tóm tắt ngắn</label>
+                            <textarea name="Summary" id="blogSummaryField" class="form-control" rows="2" maxlength="500"></textarea>
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label>Nội dung bài viết *</label>
+                            <textarea name="Content" id="blogContentField" class="form-control" rows="6" required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Lưu bài viết</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var catFilter = document.getElementById('blogCategoryFilter');
+            var searchInput = document.getElementById('blogSearchInput');
+            var rows = document.querySelectorAll('#blogsTable tbody tr');
+
+            function filterBlogs() {
+                var c = catFilter ? catFilter.value : '';
+                var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+                rows.forEach(function (row) {
+                    var okC = !c || row.dataset.cat === c;
+                    var okQ = !q || row.dataset.search.indexOf(q) !== -1;
+                    row.style.display = (okC && okQ) ? '' : 'none';
+                });
+            }
+
+            if (catFilter) catFilter.addEventListener('change', filterBlogs);
+            if (searchInput) searchInput.addEventListener('input', filterBlogs);
+
+            $('[data-target="#createCategoryModal"]').on('click', function () {
+                document.getElementById('catIdField').value = '';
+                document.getElementById('catNameField').value = '';
+                document.getElementById('catSlugField').value = '';
+                document.getElementById('catOrderField').value = '0';
+                document.getElementById('categoryModalTitle').innerHTML = '<span class="icon-tag mr-2"></span>Thêm danh mục tin tức';
+            });
+
+            document.querySelectorAll('.js-edit-category').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('catIdField').value = btn.dataset.id;
+                    document.getElementById('catNameField').value = btn.dataset.name;
+                    document.getElementById('catSlugField').value = btn.dataset.slug;
+                    document.getElementById('catOrderField').value = btn.dataset.order;
+                    document.getElementById('categoryModalTitle').innerHTML = '<span class="icon-pencil mr-2"></span>Cập nhật danh mục';
+                    $('#createCategoryModal').modal('show');
+                });
+            });
+
+            $('[data-target="#createBlogModal"]').on('click', function () {
+                document.getElementById('blogIdField').value = '';
+                document.getElementById('blogTitleField').value = '';
+                document.getElementById('blogSlugField').value = '';
+                document.getElementById('blogSummaryField').value = '';
+                document.getElementById('blogContentField').value = '';
+                document.getElementById('blogThumbField').value = '';
+                document.getElementById('blogPubField').checked = true;
+                document.getElementById('blogModalTitle').innerHTML = '<span class="icon-newspaper-o mr-2"></span>Đăng bài viết mới';
+            });
+
+            document.querySelectorAll('.js-edit-blog').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('blogIdField').value = btn.dataset.id;
+                    document.getElementById('blogTitleField').value = btn.dataset.title;
+                    document.getElementById('blogSlugField').value = btn.dataset.slug;
+                    document.getElementById('blogSummaryField').value = btn.dataset.summary || '';
+                    document.getElementById('blogContentField').value = btn.dataset.content || '';
+                    document.getElementById('blogThumbField').value = btn.dataset.thumb || '';
+                    document.getElementById('blogCatField').value = btn.dataset.cat;
+                    document.getElementById('blogAuthorField').value = btn.dataset.author || '';
+                    document.getElementById('blogPubField').checked = btn.dataset.published === 'true';
+                    document.getElementById('blogModalTitle').innerHTML = '<span class="icon-pencil mr-2"></span>Cập nhật bài viết';
+                    $('#createBlogModal').modal('show');
+                });
+            });
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <text>$('#createBlogModal').modal('show');</text>
+            }
+        })();
+    </script>
+}

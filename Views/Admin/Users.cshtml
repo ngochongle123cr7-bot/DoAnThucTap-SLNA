@@ -3,72 +3,239 @@
     ViewData["Title"] = "Quản lý tài khoản";
 }
 
-<h1 class="admin-page-title">Quản lý tài khoản</h1>
-<p class="admin-page-subtitle">Tạo, cập nhật vai trò, trạng thái và đặt lại mật khẩu người dùng.</p>
-
-<section class="card border-0 shadow-sm mb-4">
-    <div class="card-body p-4">
-        <h2 class="h5 mb-3">Thêm tài khoản</h2>
-        <form asp-action="SaveUser" method="post">
-            @Html.AntiForgeryToken()
-            <div asp-validation-summary="All" class="text-danger mb-3"></div>
-            <div class="form-row">
-                <div class="form-group col-md-4"><label>Họ tên</label><input asp-for="NewUser.FullName" name="FullName" class="form-control" /></div>
-                <div class="form-group col-md-4"><label>Tên đăng nhập</label><input asp-for="NewUser.Username" name="Username" class="form-control" /></div>
-                <div class="form-group col-md-4"><label>Email</label><input asp-for="NewUser.Email" name="Email" class="form-control" /></div>
-                <div class="form-group col-md-4"><label>Số điện thoại</label><input asp-for="NewUser.PhoneNumber" name="PhoneNumber" class="form-control" /></div>
-                <div class="form-group col-md-4"><label>Mật khẩu (ít nhất 8 ký tự)</label><input name="Password" type="password" class="form-control" autocomplete="new-password" /></div>
-                <div class="form-group col-md-2"><label>Vai trò</label><select name="Role" class="form-control"><option>User</option><option>Admin</option></select></div>
-                <div class="form-group col-md-2 d-flex align-items-end"><label class="mb-2"><input type="checkbox" name="IsActive" value="true" checked /> Đang hoạt động</label><input type="hidden" name="IsActive" value="false" /></div>
-            </div>
-            <button class="btn btn-primary" type="submit">Tạo tài khoản</button>
-        </form>
+<div class="admin-page-header">
+    <div>
+        <div class="admin-eyebrow">HỆ THỐNG · NGƯỜI DÙNG</div>
+        <h1 class="admin-page-title">Quản lý tài khoản</h1>
+        <p class="admin-page-subtitle">Tạo tài khoản mới, phân quyền Admin/User, khóa hoặc đặt lại mật khẩu.</p>
     </div>
-</section>
+    <button type="button" class="btn btn-slna-gold" data-toggle="modal" data-target="#createUserModal">
+        <span class="icon-user-plus mr-1"></span> Thêm tài khoản
+    </button>
+</div>
 
-<section class="card border-0 shadow-sm">
-    <div class="card-body p-4">
-        <h2 class="h5 mb-3">Danh sách tài khoản (@Model.Users.Count)</h2>
+<section class="slna-card mb-4">
+    <div class="slna-card-header">
+        <h2><span class="icon-users mr-2 slna-text-blue"></span>Danh sách tài khoản (@Model.Users.Count)</h2>
+        <div class="slna-search-bar">
+            <input type="text" id="userSearchInput" class="form-control" style="min-width:240px;" placeholder="Tìm tên, username, email..." />
+            <select id="userRoleFilter" class="form-control">
+                <option value="">Tất cả vai trò</option>
+                <option value="Admin">Admin</option>
+                <option value="User">User</option>
+            </select>
+        </div>
+    </div>
+    <div class="slna-card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead><tr><th>Tài khoản</th><th>Thông tin</th><th>Vai trò / trạng thái</th><th>Mật khẩu mới</th><th></th></tr></thead>
-                <tbody>
-                @foreach (var user in Model.Users)
-                {
+            <table class="table slna-table" id="usersTable">
+                <thead>
                     <tr>
-                        <td colspan="5">
-                            <form asp-action="SaveUser" method="post" class="admin-inline-form">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="UserId" value="@user.UserId" />
-                                <div class="admin-form-grid">
-                                    <div><label>Họ tên</label><input name="FullName" value="@user.FullName" class="form-control" required maxlength="100" /></div>
-                                    <div><label>Tên đăng nhập</label><input name="Username" value="@user.Username" class="form-control" required minlength="3" maxlength="50" /></div>
-                                    <div><label>Email</label><input name="Email" value="@user.Email" type="email" class="form-control" required maxlength="150" /></div>
-                                    <div><label>Điện thoại</label><input name="PhoneNumber" value="@user.PhoneNumber" class="form-control" maxlength="20" /></div>
-                                    <div><label>Vai trò</label><select name="Role" class="form-control"><option value="User" selected="@(user.Role != "Admin")">User</option><option value="Admin" selected="@(user.Role == "Admin")">Admin</option></select></div>
-                                    <div><label>Mật khẩu mới</label><input name="Password" type="password" class="form-control" minlength="8" autocomplete="new-password" placeholder="Để trống để giữ nguyên" /></div>
-                                    <div class="admin-check"><label><input type="checkbox" name="IsActive" value="true" checked="@user.IsActive" /> Đang hoạt động</label><input type="hidden" name="IsActive" value="false" /></div>
-                                    <div class="admin-row-actions"><button type="submit" class="btn btn-sm btn-primary">Lưu</button></div>
-                                </div>
-                            </form>
-                            <form asp-action="DeleteUser" method="post" class="mt-2" onsubmit="return confirm('Xóa tài khoản @user.Username?');">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="id" value="@user.UserId" />
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa tài khoản</button>
-                            </form>
-                        </td>
+                        <th>Họ tên</th>
+                        <th>Tên đăng nhập</th>
+                        <th>Email &amp; Điện thoại</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th class="text-right">Thao tác</th>
                     </tr>
-                }
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr data-search="@($"{user.FullName} {user.Username} {user.Email} {user.PhoneNumber}".ToLowerInvariant())" data-role="@user.Role">
+                            <td><strong>@user.FullName</strong></td>
+                            <td><code>@user.Username</code></td>
+                            <td>
+                                <div>@user.Email</div>
+                                <small class="text-muted">@(string.IsNullOrWhiteSpace(user.PhoneNumber) ? "—" : user.PhoneNumber)</small>
+                            </td>
+                            <td>
+                                <span class="slna-badge @(user.Role == "Admin" ? "slna-badge--gold" : "slna-badge--green")">
+                                    @user.Role
+                                </span>
+                            </td>
+                            <td>
+                                <span class="slna-badge @(user.IsActive ? "slna-badge--green" : "slna-badge--red")">
+                                    @(user.IsActive ? "Hoạt động" : "Đã khóa")
+                                </span>
+                            </td>
+                            <td class="text-right text-nowrap">
+                                <button type="button"
+                                        class="btn btn-sm btn-slna-green mr-1 js-edit-user"
+                                        data-id="@user.UserId"
+                                        data-fullname="@user.FullName"
+                                        data-username="@user.Username"
+                                        data-email="@user.Email"
+                                        data-phone="@user.PhoneNumber"
+                                        data-role="@user.Role"
+                                        data-active="@user.IsActive.ToString().ToLowerInvariant()">
+                                    <span class="icon-pencil mr-1"></span>Sửa
+                                </button>
+                                <form asp-action="DeleteUser" method="post" class="d-inline" onsubmit="return confirm('Xóa tài khoản @user.Username?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@user.UserId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><span class="icon-trash-o"></span></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </div>
     </div>
 </section>
-<style>
-    .admin-inline-form { min-width: 900px; }
-    .admin-form-grid { display: grid; grid-template-columns: 1.1fr 1fr 1.3fr 1fr .75fr 1.1fr .9fr auto auto; gap: 10px; align-items: end; }
-    .admin-form-grid label { display: block; color: #68788e; font-size: .75rem; margin-bottom: 4px; }
-    .admin-form-grid .form-control { height: 36px; padding: 5px 8px; font-size: .85rem; }
-    .admin-check { padding-bottom: 8px; white-space: nowrap; }
-    .admin-row-actions { padding-bottom: 2px; }
-</style>
+
+<!-- Modal Thêm tài khoản -->
+<div class="modal fade slna-modal" id="createUserModal" tabindex="-1" role="dialog" aria-labelledby="createUserLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="createUserLabel"><span class="icon-user-plus mr-2"></span>Thêm tài khoản mới</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SaveUser" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body p-4">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Họ tên *</label>
+                            <input asp-for="NewUser.FullName" name="FullName" class="form-control" required maxlength="100" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Tên đăng nhập *</label>
+                            <input asp-for="NewUser.Username" name="Username" class="form-control" required minlength="3" maxlength="50" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Email *</label>
+                            <input asp-for="NewUser.Email" name="Email" type="email" class="form-control" required maxlength="150" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Số điện thoại</label>
+                            <input asp-for="NewUser.PhoneNumber" name="PhoneNumber" class="form-control" maxlength="20" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Mật khẩu (ít nhất 8 ký tự) *</label>
+                            <input name="Password" type="password" class="form-control" required minlength="8" autocomplete="new-password" />
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label>Vai trò</label>
+                            <select name="Role" class="form-control">
+                                <option value="User">User</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-3 d-flex align-items-end">
+                            <label class="mb-2">
+                                <input type="checkbox" name="IsActive" value="true" checked /> Đang hoạt động
+                            </label>
+                            <input type="hidden" name="IsActive" value="false" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Tạo tài khoản</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sửa tài khoản -->
+<div class="modal fade slna-modal" id="editUserModal" tabindex="-1" role="dialog" aria-labelledby="editUserLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="editUserLabel"><span class="icon-pencil mr-2"></span>Cập nhật tài khoản</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SaveUser" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="UserId" id="editUserId" />
+                <div class="modal-body p-4">
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Họ tên *</label>
+                            <input name="FullName" id="editFullName" class="form-control" required maxlength="100" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Tên đăng nhập *</label>
+                            <input name="Username" id="editUsername" class="form-control" required minlength="3" maxlength="50" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Email *</label>
+                            <input name="Email" id="editEmail" type="email" class="form-control" required maxlength="150" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Số điện thoại</label>
+                            <input name="PhoneNumber" id="editPhone" class="form-control" maxlength="20" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Mật khẩu mới (để trống nếu giữ nguyên)</label>
+                            <input name="Password" type="password" class="form-control" minlength="8" autocomplete="new-password" />
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label>Vai trò</label>
+                            <select name="Role" id="editRole" class="form-control">
+                                <option value="User">User</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-3 d-flex align-items-end">
+                            <label class="mb-2">
+                                <input type="checkbox" name="IsActive" id="editIsActive" value="true" /> Đang hoạt động
+                            </label>
+                            <input type="hidden" name="IsActive" value="false" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var searchInput = document.getElementById('userSearchInput');
+            var roleFilter = document.getElementById('userRoleFilter');
+            var rows = document.querySelectorAll('#usersTable tbody tr');
+
+            function filterUsers() {
+                var q = (searchInput.value || '').trim().toLowerCase();
+                var role = roleFilter.value;
+                rows.forEach(function (row) {
+                    var matchesSearch = !q || row.dataset.search.indexOf(q) !== -1;
+                    var matchesRole = !role || row.dataset.role === role;
+                    row.style.display = (matchesSearch && matchesRole) ? '' : 'none';
+                });
+            }
+
+            searchInput.addEventListener('input', filterUsers);
+            roleFilter.addEventListener('change', filterUsers);
+
+            document.querySelectorAll('.js-edit-user').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('editUserId').value = btn.dataset.id;
+                    document.getElementById('editFullName').value = btn.dataset.fullname;
+                    document.getElementById('editUsername').value = btn.dataset.username;
+                    document.getElementById('editEmail').value = btn.dataset.email;
+                    document.getElementById('editPhone').value = btn.dataset.phone || '';
+                    document.getElementById('editRole').value = btn.dataset.role;
+                    document.getElementById('editIsActive').checked = btn.dataset.active === 'true';
+                    $('#editUserModal').modal('show');
+                });
+            });
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <text>$('#createUserModal').modal('show');</text>
+            }
+        })();
+    </script>
+}

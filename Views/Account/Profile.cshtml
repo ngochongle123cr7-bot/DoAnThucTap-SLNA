@@ -74,9 +74,17 @@
 
                         <!-- Actions -->
                         <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3 border-top">
-                            <a asp-controller="Tickets" asp-action="Index" class="btn btn-slna-primary mb-2">
-                                <i class="icon-ticket mr-1"></i> Đặt Vé Trận Đấu
-                            </a>
+                            <div class="d-flex flex-wrap mb-2" style="gap: 8px;">
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a asp-controller="Admin" asp-action="Index" class="btn btn-slna-primary">
+                                        <i class="icon-dashboard mr-1"></i> Trang Quản Trị
+                                    </a>
+                                }
+                                <a asp-controller="Tickets" asp-action="Index" class="btn btn-slna-primary">
+                                    <i class="icon-ticket mr-1"></i> Đặt Vé Trận Đấu
+                                </a>
+                            </div>
 
                             <div class="d-flex mb-2">
                                 <a asp-controller="Home" asp-action="Index" class="btn btn-outline-light mr-2">

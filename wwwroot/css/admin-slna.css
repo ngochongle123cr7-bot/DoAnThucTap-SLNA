@@ -1,0 +1,845 @@
+/* ==========================================================================
+   SLNA FC Admin Portal - Vàng Xanh Dương Sông Lam Nghệ An Theme
+   Palette matched to SLNA FC Crest: Royal Blue (#133996) & Gold Yellow (#F6CF23)
+   ========================================================================== */
+
+:root {
+    --slna-blue-950: #071744;
+    --slna-blue-900: #0c2468;
+    --slna-blue-800: #133996;
+    --slna-blue-700: #1b4bbd;
+    --slna-blue-600: #2563eb;
+    --slna-blue-100: #e8efff;
+    --slna-blue-50: #f3f6fc;
+
+    --slna-gold-600: #d49800;
+    --slna-gold-500: #f6cf23;
+    --slna-gold-400: #ffe042;
+    --slna-gold-200: #fce98a;
+    --slna-gold-100: #fff9db;
+    --slna-gold-800: #7a5800;
+
+    --slna-ink: #0c1d47;
+    --slna-muted: #52648d;
+    --slna-border: #d7e0f2;
+    --slna-surface: #ffffff;
+    --slna-shadow: 0 8px 24px rgba(12, 36, 104, 0.07);
+}
+
+html,
+body {
+    min-height: 100%;
+    background: var(--slna-blue-50) !important;
+    color: var(--slna-ink) !important;
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.slna-text-blue {
+    color: var(--slna-blue-800) !important;
+}
+
+.admin-shell {
+    min-height: 100vh;
+    display: flex;
+    background: var(--slna-blue-50);
+}
+
+/* Sidebar - SLNA Royal Blue with Gold Yellow Accents */
+.admin-sidebar {
+    width: 272px;
+    flex: 0 0 272px;
+    background: linear-gradient(180deg, var(--slna-blue-950) 0%, var(--slna-blue-900) 48%, var(--slna-blue-800) 100%);
+    color: #e4ecff;
+    padding: 22px 16px 18px;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    border-right: 3px solid var(--slna-gold-500);
+    box-shadow: 4px 0 24px rgba(7, 23, 68, 0.16);
+}
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px 18px;
+    color: #ffffff;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(246, 207, 35, 0.28);
+}
+
+.admin-brand:hover {
+    text-decoration: none;
+    color: #ffffff;
+}
+
+.admin-brand-logo {
+    width: 48px;
+    height: 48px;
+    padding: 4px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(255, 224, 66, 0.18), rgba(27, 75, 189, 0.35));
+    border: 1.5px solid rgba(246, 207, 35, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.admin-brand-logo img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+}
+
+.admin-brand strong {
+    display: block;
+    color: var(--slna-gold-400);
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1.15;
+}
+
+.admin-brand small {
+    display: block;
+    color: #b9cbf7;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    margin-top: 2px;
+}
+
+.admin-nav-label {
+    margin: 20px 10px 8px;
+    color: rgba(255, 224, 66, 0.88);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.admin-nav {
+    display: grid;
+    gap: 4px;
+}
+
+.admin-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 13px;
+    border-radius: 10px;
+    color: #dce6ff;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: all 0.18s ease;
+    position: relative;
+}
+
+.admin-nav a:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.11);
+    transform: translateX(2px);
+}
+
+.admin-nav a.active {
+    color: var(--slna-blue-950);
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--slna-gold-400) 0%, var(--slna-gold-500) 100%);
+    box-shadow: 0 4px 14px rgba(246, 207, 35, 0.35);
+}
+
+.admin-nav a > span:first-child {
+    width: 18px;
+    color: var(--slna-gold-400);
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+.admin-nav a.active > span:first-child {
+    color: var(--slna-blue-950);
+}
+
+.admin-nav-badge {
+    margin-left: auto;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: rgba(255, 224, 66, 0.22);
+    color: var(--slna-gold-400);
+}
+
+.admin-nav a.active .admin-nav-badge {
+    background: var(--slna-blue-900);
+    color: var(--slna-gold-400);
+}
+
+.admin-sidebar-bottom {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid rgba(246, 207, 35, 0.25);
+    display: grid;
+    gap: 8px;
+}
+
+.admin-home-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 13px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e4ecff;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: background 0.15s ease;
+}
+
+.admin-home-link:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--slna-gold-400);
+    text-decoration: none;
+}
+
+.admin-logout {
+    width: 100%;
+    padding: 10px 13px;
+    border: 1px solid rgba(255, 130, 130, 0.28);
+    border-radius: 9px;
+    background: rgba(220, 53, 69, 0.16);
+    color: #ffc2c8;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.admin-logout:hover {
+    background: rgba(220, 53, 69, 0.3);
+    color: #ffffff;
+}
+
+/* Main Content Area */
+.admin-main {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-topbar {
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 32px;
+    background: var(--slna-surface);
+    border-bottom: 1px solid var(--slna-border);
+    position: relative;
+}
+
+.admin-topbar::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--slna-blue-900) 0%, var(--slna-blue-700) 45%, var(--slna-gold-500) 75%, var(--slna-gold-400) 100%);
+}
+
+.admin-topbar-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-topbar-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--slna-blue-100);
+    color: var(--slna-blue-800);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.admin-topbar strong {
+    color: var(--slna-blue-900);
+    font-weight: 700;
+}
+
+.admin-user-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--slna-gold-100);
+    border: 1px solid var(--slna-gold-200);
+    color: var(--slna-blue-950);
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+.admin-user-badge span[class^="icon-"] {
+    color: var(--slna-blue-800);
+}
+
+.admin-content {
+    padding: 28px 32px 44px;
+    flex: 1;
+}
+
+/* Page Titles & Headers */
+.admin-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.admin-eyebrow {
+    color: var(--slna-blue-700);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.admin-page-title {
+    margin: 0;
+    color: var(--slna-blue-950);
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.admin-page-subtitle {
+    margin: 5px 0 0;
+    color: var(--slna-muted);
+    font-size: 0.92rem;
+}
+
+/* Hero Banner on Dashboard */
+.slna-hero-banner {
+    background: linear-gradient(125deg, var(--slna-blue-950) 0%, var(--slna-blue-800) 60%, #1d4ed8 100%);
+    border-radius: 18px;
+    padding: 26px 28px;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 4px solid var(--slna-gold-500);
+    box-shadow: 0 14px 30px rgba(12, 36, 104, 0.18);
+    margin-bottom: 24px;
+}
+
+.slna-hero-banner::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 224, 66, 0.28) 0%, rgba(255, 224, 66, 0) 70%);
+    pointer-events: none;
+}
+
+.slna-hero-banner h1 {
+    color: #ffffff;
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin: 4px 0 6px;
+}
+
+.slna-hero-banner .slna-hero-eyebrow {
+    color: var(--slna-gold-400);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.slna-hero-banner p {
+    color: #d6e2ff;
+    margin-bottom: 0;
+}
+
+/* Cards & Panels */
+.slna-card,
+.admin-panel,
+.card.slna-card {
+    background: var(--slna-surface);
+    border: 1px solid var(--slna-border) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--slna-shadow) !important;
+    overflow: hidden;
+}
+
+.slna-card-header {
+    padding: 16px 22px;
+    background: linear-gradient(90deg, #f5f8ff 0%, #ffffff 100%);
+    border-bottom: 1px solid var(--slna-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.slna-card-header h2,
+.slna-card-header h3 {
+    margin: 0;
+    color: var(--slna-blue-900);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.slna-card-body {
+    padding: 22px;
+}
+
+/* KPI Stat Cards */
+.slna-stat-card {
+    height: 100%;
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: var(--slna-surface);
+    border: 1px solid var(--slna-border);
+    box-shadow: var(--slna-shadow);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.slna-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(12, 36, 104, 0.12);
+}
+
+.slna-stat-card--blue,
+.slna-stat-card--green {
+    border-top: 4px solid var(--slna-blue-800);
+}
+
+.slna-stat-card--gold {
+    border-top: 4px solid var(--slna-gold-500);
+}
+
+.slna-stat-label {
+    display: block;
+    color: var(--slna-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding-right: 40px;
+}
+
+.slna-stat-value {
+    display: block;
+    margin-top: 10px;
+    font-size: 1.95rem;
+    font-weight: 800;
+    color: var(--slna-blue-900);
+    line-height: 1.1;
+}
+
+.slna-stat-card--gold .slna-stat-value {
+    color: var(--slna-gold-800);
+}
+
+.slna-stat-sub {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.76rem;
+    color: var(--slna-muted);
+}
+
+.slna-stat-icon {
+    position: absolute;
+    right: 18px;
+    top: 18px;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+}
+
+.slna-stat-card--blue .slna-stat-icon,
+.slna-stat-card--green .slna-stat-icon {
+    background: var(--slna-blue-100);
+    color: var(--slna-blue-800);
+}
+
+.slna-stat-card--gold .slna-stat-icon {
+    background: var(--slna-gold-100);
+    color: var(--slna-gold-800);
+}
+
+/* Buttons - SLNA Gold & Royal Blue */
+.btn-primary,
+.btn-slna-gold {
+    background: linear-gradient(135deg, var(--slna-gold-400) 0%, var(--slna-gold-500) 100%) !important;
+    color: var(--slna-blue-950) !important;
+    border: 1px solid #e0b300 !important;
+    font-weight: 700 !important;
+    border-radius: 9px !important;
+    box-shadow: 0 4px 12px rgba(246, 207, 35, 0.32) !important;
+    transition: all 0.18s ease !important;
+}
+
+.btn-primary:hover,
+.btn-slna-gold:hover {
+    background: linear-gradient(135deg, #ffea66 0%, #ffd21f 100%) !important;
+    color: var(--slna-blue-950) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(246, 207, 35, 0.45) !important;
+}
+
+.btn-slna-blue,
+.btn-slna-green {
+    background: linear-gradient(135deg, var(--slna-blue-800) 0%, var(--slna-blue-700) 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid var(--slna-blue-900) !important;
+    font-weight: 700 !important;
+    border-radius: 9px !important;
+    transition: all 0.18s ease !important;
+}
+
+.btn-slna-blue:hover,
+.btn-slna-green:hover {
+    background: linear-gradient(135deg, var(--slna-blue-900) 0%, var(--slna-blue-800) 100%) !important;
+    color: var(--slna-gold-400) !important;
+    transform: translateY(-1px);
+}
+
+.btn-slna-outline {
+    background: transparent !important;
+    color: var(--slna-blue-800) !important;
+    border: 1.5px solid var(--slna-blue-700) !important;
+    font-weight: 700 !important;
+    border-radius: 9px !important;
+}
+
+.btn-slna-outline:hover {
+    background: var(--slna-blue-800) !important;
+    color: #ffffff !important;
+}
+
+.btn-slna-hero-outline {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff !important;
+    border: 1.5px solid rgba(255, 224, 66, 0.72);
+    font-weight: 700;
+    border-radius: 9px;
+}
+
+.btn-slna-hero-outline:hover {
+    background: rgba(255, 224, 66, 0.2);
+    color: var(--slna-gold-400) !important;
+}
+
+/* Tables */
+.slna-table {
+    color: var(--slna-ink);
+    margin-bottom: 0;
+}
+
+.slna-table thead th {
+    border-top: 0;
+    border-bottom: 2px solid var(--slna-border);
+    background: #eef3fc;
+    color: var(--slna-blue-900);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 12px 14px;
+    white-space: nowrap;
+}
+
+.slna-table td {
+    border-top: 1px solid #e6ecf8;
+    padding: 12px 14px;
+    vertical-align: middle;
+    font-size: 0.89rem;
+}
+
+.slna-table tbody tr:hover {
+    background: #f7faff;
+}
+
+/* Form Controls */
+.admin-content label {
+    color: var(--slna-blue-900);
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.admin-content .form-control {
+    border: 1px solid #c6d3ec;
+    border-radius: 8px;
+    color: var(--slna-ink);
+    background-color: #ffffff;
+    font-size: 0.88rem;
+    height: auto;
+    padding: 8px 12px;
+}
+
+.admin-content .form-control:focus {
+    border-color: var(--slna-blue-700);
+    box-shadow: 0 0 0 3px rgba(246, 207, 35, 0.32);
+}
+
+.admin-content select.form-control {
+    height: 39px;
+}
+
+/* Badges & Status Pills */
+.slna-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.slna-badge--blue,
+.slna-badge--green {
+    background: var(--slna-blue-100);
+    color: var(--slna-blue-800);
+}
+
+.slna-badge--gold {
+    background: var(--slna-gold-100);
+    color: var(--slna-gold-800);
+    border: 1px solid var(--slna-gold-200);
+}
+
+.slna-badge--red {
+    background: #fdecec;
+    color: #a61d24;
+}
+
+.slna-badge--muted {
+    background: #edf1f8;
+    color: #516183;
+}
+
+/* Tabs */
+.slna-tabs {
+    border-bottom: 2px solid var(--slna-border);
+    gap: 6px;
+}
+
+.slna-tabs .nav-link {
+    border: 0;
+    border-radius: 10px 10px 0 0;
+    color: var(--slna-muted);
+    font-weight: 700;
+    font-size: 0.88rem;
+    padding: 10px 18px;
+    background: transparent;
+}
+
+.slna-tabs .nav-link:hover {
+    color: var(--slna-blue-900);
+    background: rgba(19, 57, 150, 0.06);
+}
+
+.slna-tabs .nav-link.active {
+    background: var(--slna-blue-800);
+    color: var(--slna-gold-400);
+}
+
+/* Shortcuts */
+.slna-shortcut {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 14px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    color: var(--slna-ink);
+    transition: all 0.16s ease;
+    text-decoration: none;
+}
+
+.slna-shortcut:hover {
+    background: var(--slna-blue-50);
+    border-color: var(--slna-border);
+    color: var(--slna-blue-900);
+    text-decoration: none;
+}
+
+.slna-shortcut-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--slna-blue-100);
+    color: var(--slna-blue-800);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.slna-shortcut strong {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--slna-blue-950);
+}
+
+.slna-shortcut small {
+    display: block;
+    color: var(--slna-muted);
+    font-size: 0.78rem;
+}
+
+/* Alerts */
+.admin-alert {
+    border: 0;
+    border-radius: 12px;
+    font-weight: 600;
+    padding: 13px 18px;
+    margin-bottom: 20px;
+}
+
+.alert-success.admin-alert {
+    background: var(--slna-blue-100);
+    color: var(--slna-blue-900);
+    border-left: 4px solid var(--slna-blue-800);
+}
+
+.alert-danger.admin-alert {
+    background: #fdecec;
+    color: #9e1c23;
+    border-left: 4px solid #dc3545;
+}
+
+/* Modal Styling */
+.slna-modal .modal-content {
+    border: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 50px rgba(7, 23, 68, 0.28);
+}
+
+.slna-modal .modal-header {
+    background: linear-gradient(120deg, var(--slna-blue-950) 0%, var(--slna-blue-800) 100%);
+    color: #ffffff;
+    border-bottom: 3px solid var(--slna-gold-500);
+}
+
+.slna-modal .modal-header .close {
+    color: var(--slna-gold-400);
+    opacity: 1;
+    text-shadow: none;
+}
+
+.slna-search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.slna-thumb-preview {
+    width: 52px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--slna-border);
+    background: var(--slna-blue-50);
+}
+
+.slna-jersey-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--slna-gold-400), var(--slna-gold-500));
+    color: var(--slna-blue-950);
+    font-weight: 800;
+    font-size: 0.85rem;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+    .admin-shell {
+        display: block;
+    }
+
+    .admin-sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 14px;
+        border-right: 0;
+        border-bottom: 3px solid var(--slna-gold-500);
+    }
+
+    .admin-brand {
+        padding: 4px 4px 12px;
+    }
+
+    .admin-nav-label {
+        margin: 12px 6px 6px;
+    }
+
+    .admin-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .admin-nav a {
+        padding: 8px 12px;
+    }
+
+    .admin-sidebar-bottom {
+        margin-top: 12px;
+        padding-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .admin-logout {
+        width: auto;
+    }
+
+    .admin-topbar {
+        padding: 12px 18px;
+    }
+
+    .admin-content {
+        padding: 20px 15px 36px;
+    }
+}

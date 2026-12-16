@@ -1,0 +1,364 @@
+@model AdminMediaViewModel
+@{
+    ViewData["Title"] = "Quản lý Banner & Nhà tài trợ";
+    var fallbackImg = Url.Content("~/images/LogoSLNA.png");
+}
+
+<div class="admin-page-header">
+    <div>
+        <div class="admin-eyebrow">TRUYỀN THÔNG &amp; HÌNH ẢNH · ĐỐI TÁC</div>
+        <h1 class="admin-page-title">Banner &amp; Nhà tài trợ</h1>
+        <p class="admin-page-subtitle">Cấu hình slider trang chủ, banner quảng bá và danh sách nhà tài trợ đồng hành cùng SLNA FC.</p>
+    </div>
+    <div class="d-flex flex-wrap" style="gap: 10px;">
+        <button type="button" class="btn btn-slna-green" data-toggle="modal" data-target="#sponsorModal">
+            <span class="icon-handshake-o mr-1"></span> Thêm nhà tài trợ
+        </button>
+        <button type="button" class="btn btn-slna-gold" data-toggle="modal" data-target="#bannerModal">
+            <span class="icon-plus mr-1"></span> Thêm banner
+        </button>
+    </div>
+</div>
+
+<ul class="nav nav-tabs slna-tabs mb-3" role="tablist">
+    <li class="nav-item">
+        <a class="nav-link active" data-toggle="tab" href="#bannersPane" role="tab">
+            <span class="icon-photo mr-1"></span> Banner (@Model.Banners.Count)
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-toggle="tab" href="#sponsorsPane" role="tab">
+            <span class="icon-handshake-o mr-1"></span> Nhà tài trợ (@Model.Sponsors.Count)
+        </a>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="bannersPane" role="tabpanel">
+        <section class="slna-card">
+            <div class="slna-card-header">
+                <h2>Danh sách Banner</h2>
+            </div>
+            <div class="slna-card-body p-0">
+                @if (Model.Banners.Count == 0)
+                {
+                    <div class="p-4 text-muted">Chưa có banner nào.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table slna-table">
+                            <thead>
+                                <tr>
+                                    <th>Thứ tự</th>
+                                    <th>Hình ảnh &amp; Tiêu đề</th>
+                                    <th>Vị trí</th>
+                                    <th>Liên kết</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var banner in Model.Banners)
+                                {
+                                    var active = banner.IsActive == true;
+                                    <tr>
+                                        <td><span class="slna-jersey-pill">@(banner.DisplayOrder ?? 0)</span></td>
+                                        <td>
+                                            <div class="d-flex align-items-center" style="gap: 12px;">
+                                                <img src="@banner.ImageUrl"
+                                                     data-fallback="@fallbackImg"
+                                                     onerror="this.onerror=null;this.src=this.dataset.fallback;"
+                                                     alt="@banner.Title"
+                                                     class="slna-thumb-preview"
+                                                     style="width:78px;height:46px;" />
+                                                <div>
+                                                    <strong style="color:#0c2468;">@(string.IsNullOrWhiteSpace(banner.Title) ? "(Không tiêu đề)" : banner.Title)</strong>
+                                                    <div class="small text-muted text-truncate" style="max-width:240px;">@banner.ImageUrl</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><span class="slna-badge slna-badge--gold">@(banner.Position ?? "HomeSlider")</span></td>
+                                        <td>
+                                            @if (!string.IsNullOrWhiteSpace(banner.TargetUrl))
+                                            {
+                                                <span class="small text-muted">@banner.TargetUrl</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">—</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="slna-badge @(active ? "slna-badge--green" : "slna-badge--muted")">
+                                                @(active ? "Hiển thị" : "Đang ẩn")
+                                            </span>
+                                        </td>
+                                        <td class="text-right text-nowrap">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-slna-green mr-1 js-edit-banner"
+                                                    data-id="@banner.BannerId"
+                                                    data-title="@banner.Title"
+                                                    data-img="@banner.ImageUrl"
+                                                    data-target="@banner.TargetUrl"
+                                                    data-pos="@banner.Position"
+                                                    data-order="@(banner.DisplayOrder ?? 0)"
+                                                    data-active="@active.ToString().ToLowerInvariant()">
+                                                <span class="icon-pencil mr-1"></span>Sửa
+                                            </button>
+                                            <form asp-action="DeleteBanner" method="post" class="d-inline" onsubmit="return confirm('Xóa banner này?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@banner.BannerId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"><span class="icon-trash-o"></span></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="tab-pane fade" id="sponsorsPane" role="tabpanel">
+        <section class="slna-card">
+            <div class="slna-card-header">
+                <h2>Danh sách Nhà tài trợ</h2>
+            </div>
+            <div class="slna-card-body p-0">
+                @if (Model.Sponsors.Count == 0)
+                {
+                    <div class="p-4 text-muted">Chưa có nhà tài trợ nào.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table slna-table">
+                            <thead>
+                                <tr>
+                                    <th>Thứ tự</th>
+                                    <th>Nhà tài trợ</th>
+                                    <th>Phân hạng</th>
+                                    <th>Website</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var sponsor in Model.Sponsors)
+                                {
+                                    var active = sponsor.IsActive == true;
+                                    <tr>
+                                        <td><span class="slna-jersey-pill">@(sponsor.DisplayOrder ?? 0)</span></td>
+                                        <td>
+                                            <div class="d-flex align-items-center" style="gap: 12px;">
+                                                <img src="@sponsor.LogoUrl"
+                                                     data-fallback="@fallbackImg"
+                                                     onerror="this.onerror=null;this.src=this.dataset.fallback;"
+                                                     alt="@sponsor.SponsorName"
+                                                     class="slna-thumb-preview"
+                                                     style="object-fit:contain;padding:4px;" />
+                                                <strong style="color:#0c2468;">@sponsor.SponsorName</strong>
+                                            </div>
+                                        </td>
+                                        <td><span class="slna-badge slna-badge--gold">@(sponsor.SponsorType ?? "Sponsor")</span></td>
+                                        <td>@(string.IsNullOrWhiteSpace(sponsor.WebsiteUrl) ? "—" : sponsor.WebsiteUrl)</td>
+                                        <td>
+                                            <span class="slna-badge @(active ? "slna-badge--green" : "slna-badge--muted")">
+                                                @(active ? "Hiển thị" : "Đang ẩn")
+                                            </span>
+                                        </td>
+                                        <td class="text-right text-nowrap">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-slna-green mr-1 js-edit-sponsor"
+                                                    data-id="@sponsor.SponsorId"
+                                                    data-name="@sponsor.SponsorName"
+                                                    data-logo="@sponsor.LogoUrl"
+                                                    data-web="@sponsor.WebsiteUrl"
+                                                    data-type="@sponsor.SponsorType"
+                                                    data-order="@(sponsor.DisplayOrder ?? 0)"
+                                                    data-active="@active.ToString().ToLowerInvariant()">
+                                                <span class="icon-pencil mr-1"></span>Sửa
+                                            </button>
+                                            <form asp-action="DeleteSponsor" method="post" class="d-inline" onsubmit="return confirm('Xóa nhà tài trợ @sponsor.SponsorName?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@sponsor.SponsorId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"><span class="icon-trash-o"></span></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- Modal Banner -->
+<div class="modal fade slna-modal" id="bannerModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="bannerModalTitle"><span class="icon-photo mr-2"></span>Thêm banner</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SaveBanner" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="BannerId" id="bannerIdField" />
+                <div class="modal-body p-4">
+                    <div class="form-row">
+                        <div class="form-group col-md-8">
+                            <label>Tiêu đề banner</label>
+                            <input name="Title" id="bannerTitleField" class="form-control" maxlength="200" />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Vị trí hiển thị</label>
+                            <select name="Position" id="bannerPosField" class="form-control">
+                                <option value="HomeSlider">HomeSlider</option>
+                                <option value="SubPage">SubPage</option>
+                                <option value="Sidebar">Sidebar</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Hình ảnh URL *</label>
+                            <input name="ImageUrl" id="bannerImgField" class="form-control" required maxlength="255" placeholder="/images/bg_3.jpg" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Liên kết đích (Target URL)</label>
+                            <input name="TargetUrl" id="bannerTargetField" class="form-control" maxlength="255" placeholder="/Tickets" />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Thứ tự hiển thị</label>
+                            <input name="DisplayOrder" id="bannerOrderField" type="number" value="0" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-4 d-flex align-items-end">
+                            <label class="mb-2">
+                                <input type="checkbox" name="IsActive" id="bannerActiveField" value="true" checked /> Đang hiển thị
+                            </label>
+                            <input type="hidden" name="IsActive" value="false" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Lưu banner</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nhà tài trợ -->
+<div class="modal fade slna-modal" id="sponsorModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" id="sponsorModalTitle"><span class="icon-handshake-o mr-2"></span>Thêm nhà tài trợ</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form asp-action="SaveSponsor" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="SponsorId" id="sponsorIdField" />
+                <div class="modal-body p-4">
+                    <div class="form-row">
+                        <div class="form-group col-md-8">
+                            <label>Tên nhà tài trợ *</label>
+                            <input name="SponsorName" id="sponsorNameField" class="form-control" required maxlength="200" />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Hạng tài trợ</label>
+                            <select name="SponsorType" id="sponsorTypeField" class="form-control">
+                                <option value="Main">Tài trợ chính (Main)</option>
+                                <option value="Sponsor">Nhà tài trợ (Sponsor)</option>
+                                <option value="Partner">Đối tác (Partner)</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Logo URL *</label>
+                            <input name="LogoUrl" id="sponsorLogoField" class="form-control" required maxlength="255" placeholder="/images/logo_1.png" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Website URL</label>
+                            <input name="WebsiteUrl" id="sponsorWebField" class="form-control" maxlength="255" placeholder="https://..." />
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Thứ tự hiển thị</label>
+                            <input name="DisplayOrder" id="sponsorOrderField" type="number" value="0" class="form-control" />
+                        </div>
+                        <div class="form-group col-md-4 d-flex align-items-end">
+                            <label class="mb-2">
+                                <input type="checkbox" name="IsActive" id="sponsorActiveField" value="true" checked /> Đang hiển thị
+                            </label>
+                            <input type="hidden" name="IsActive" value="false" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-slna-gold">Lưu nhà tài trợ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            $('[data-target="#bannerModal"]').on('click', function () {
+                document.getElementById('bannerIdField').value = '';
+                document.getElementById('bannerTitleField').value = '';
+                document.getElementById('bannerImgField').value = '';
+                document.getElementById('bannerTargetField').value = '';
+                document.getElementById('bannerPosField').value = 'HomeSlider';
+                document.getElementById('bannerOrderField').value = '0';
+                document.getElementById('bannerActiveField').checked = true;
+                document.getElementById('bannerModalTitle').innerHTML = '<span class="icon-photo mr-2"></span>Thêm banner';
+            });
+
+            document.querySelectorAll('.js-edit-banner').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('bannerIdField').value = btn.dataset.id;
+                    document.getElementById('bannerTitleField').value = btn.dataset.title || '';
+                    document.getElementById('bannerImgField').value = btn.dataset.img;
+                    document.getElementById('bannerTargetField').value = btn.dataset.target || '';
+                    document.getElementById('bannerPosField').value = btn.dataset.pos || 'HomeSlider';
+                    document.getElementById('bannerOrderField').value = btn.dataset.order;
+                    document.getElementById('bannerActiveField').checked = btn.dataset.active === 'true';
+                    document.getElementById('bannerModalTitle').innerHTML = '<span class="icon-pencil mr-2"></span>Cập nhật banner';
+                    $('#bannerModal').modal('show');
+                });
+            });
+
+            $('[data-target="#sponsorModal"]').on('click', function () {
+                document.getElementById('sponsorIdField').value = '';
+                document.getElementById('sponsorNameField').value = '';
+                document.getElementById('sponsorLogoField').value = '';
+                document.getElementById('sponsorWebField').value = '';
+                document.getElementById('sponsorTypeField').value = 'Sponsor';
+                document.getElementById('sponsorOrderField').value = '0';
+                document.getElementById('sponsorActiveField').checked = true;
+                document.getElementById('sponsorModalTitle').innerHTML = '<span class="icon-handshake-o mr-2"></span>Thêm nhà tài trợ';
+            });
+
+            document.querySelectorAll('.js-edit-sponsor').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('sponsorIdField').value = btn.dataset.id;
+                    document.getElementById('sponsorNameField').value = btn.dataset.name;
+                    document.getElementById('sponsorLogoField').value = btn.dataset.logo;
+                    document.getElementById('sponsorWebField').value = btn.dataset.web || '';
+                    document.getElementById('sponsorTypeField').value = btn.dataset.type || 'Sponsor';
+                    document.getElementById('sponsorOrderField').value = btn.dataset.order;
+                    document.getElementById('sponsorActiveField').checked = btn.dataset.active === 'true';
+                    document.getElementById('sponsorModalTitle').innerHTML = '<span class="icon-pencil mr-2"></span>Cập nhật nhà tài trợ';
+                    $('#sponsorModal').modal('show');
+                });
+            });
+        })();
+    </script>
+}
